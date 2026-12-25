@@ -38,7 +38,11 @@ Next.js-site met Supabase voor database, inloggen en opslag van de foto's.
 
 ## Online zetten
 
-Importeer de repository in Vercel en vul dezelfde twee omgevingsvariabelen in. Verder is er niets nodig.
+**Coolify**: maak een applicatie van deze repository met build pack Nixpacks en poort `3000`. Zet beide
+omgevingsvariabelen erin **voor de eerste build** en laat ze ook tijdens het bouwen beschikbaar zijn: Next.js bakt
+`NEXT_PUBLIC_`-waarden in de site. Wijzig je ze later, bouw dan opnieuw.
+
+**Vercel**: importeer de repository en vul dezelfde twee omgevingsvariabelen in.
 
 ## Goed om te weten
 
