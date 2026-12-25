@@ -4,12 +4,21 @@ import { useState, type FormEvent } from "react";
 import { createAlbum, deleteAlbum, updateAlbum } from "@/lib/admin-api";
 import { albumFonts, DEFAULT_FONT, fontStyle } from "@/lib/fonts";
 import { photoUrl } from "@/lib/photo";
+import type { Section } from "@/lib/site";
 import type { Album } from "@/lib/types";
 import { Modal } from "./modal";
 import { PhotoPicker } from "./photo-picker";
 import { useAction } from "./use-action";
 
-export function AlbumEditor({ album, onClose }: { album?: Album; onClose: () => void }) {
+export function AlbumEditor({
+  section,
+  album,
+  onClose,
+}: {
+  section: Section;
+  album?: Album;
+  onClose: () => void;
+}) {
   const { busy, error, run } = useAction();
   const [title, setTitle] = useState(album?.title ?? "");
   const [font, setFont] = useState(album?.font ?? DEFAULT_FONT);
@@ -36,7 +45,7 @@ export function AlbumEditor({ album, onClose }: { album?: Album; onClose: () => 
             ...values,
             ...(cover.id !== album.cover_photo_id && { cover_photo_id: cover.id }),
           })
-        : createAlbum(values),
+        : createAlbum({ ...values, section }),
     );
     if (done) onClose();
   }
@@ -69,30 +78,32 @@ export function AlbumEditor({ album, onClose }: { album?: Album; onClose: () => 
           </label>
           <label className="check">
             <input type="checkbox" name="featured" defaultChecked={album?.is_featured} />
-            <span>Uitlichten op de homepage</span>
+            <span>Uitlichten op de voorpagina</span>
           </label>
         </div>
 
-        <fieldset className="choices">
-          <legend>Lettertype</legend>
-          <div className="font-choices">
-            {albumFonts.map((item) => (
-              <label key={item.id} style={fontStyle(item.id)}>
-                <input
-                  type="radio"
-                  name="font"
-                  value={item.id}
-                  checked={font === item.id}
-                  onChange={() => setFont(item.id)}
-                />
-                <span className="album-type" aria-hidden>
-                  {sample}
-                </span>
-                <small>{item.name}</small>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {section === "gta" && (
+          <fieldset className="choices">
+            <legend>Lettertype</legend>
+            <div className="font-choices">
+              {albumFonts.map((item) => (
+                <label key={item.id} style={fontStyle(item.id)}>
+                  <input
+                    type="radio"
+                    name="font"
+                    value={item.id}
+                    checked={font === item.id}
+                    onChange={() => setFont(item.id)}
+                  />
+                  <span className="album-type" aria-hidden>
+                    {sample}
+                  </span>
+                  <small>{item.name}</small>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
         {album && album.photo_count > 0 && (
           <fieldset className="choices">

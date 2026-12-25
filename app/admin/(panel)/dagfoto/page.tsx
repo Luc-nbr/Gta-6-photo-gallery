@@ -11,8 +11,8 @@ export default async function AdminDailyPage() {
     <>
       <h1>Foto van de dag</h1>
       <p className="lead">
-        Elke dag liggen er vanzelf andere foto’s op tafel. Wil je zelf kiezen? Pak een dag en leg
-        neer wat je wilt; de lege plekken vult de site.
+        Dit gaat over de fototafel van GTA 6. Elke dag liggen er vanzelf andere foto’s op tafel. Wil
+        je zelf kiezen? Pak een dag en leg neer wat je wilt; de lege plekken vult de site.
       </p>
       {current && (
         <figure className="daily-now">
@@ -23,7 +23,7 @@ export default async function AdminDailyPage() {
             width={current.width}
             height={current.height}
           />
-          <figcaption>Nu op de homepage: {current.title || "zonder titel"}</figcaption>
+          <figcaption>Nu op de fototafel: {current.title || "zonder titel"}</figcaption>
         </figure>
       )}
       <DayPlanner today={today()} planned={planned} />

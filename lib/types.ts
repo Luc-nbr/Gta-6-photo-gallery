@@ -1,5 +1,8 @@
+import type { Section } from "./site";
+
 export type Photo = {
   id: string;
+  section: Section;
   album_id: string | null;
   title: string;
   caption: string;
@@ -16,6 +19,7 @@ export type Photo = {
 
 export type Album = {
   id: string;
+  section: Section;
   slug: string;
   title: string;
   description: string;
@@ -38,3 +42,21 @@ export type PlannedDay = { day: string; photo: Photo | null; loose: number };
 
 /** Wat het beheer over de sleutel van Claude mag weten; de sleutel zelf wordt nergens bewaard. */
 export type ClaudeKeyInfo = { created_at: string; last_used_at: string | null };
+
+/** Iemand op de gastenlijst van GTA 6. */
+export type Guest = {
+  id: string;
+  name: string;
+  created_at: string;
+  adult_since: string | null;
+  last_seen_at: string | null;
+};
+
+/** Wat er op de site over de fotograaf staat; leeg blijft gewoon weg. */
+export type Profile = {
+  intro: string;
+  about: string;
+  email: string;
+  phone: string;
+  instagram: string;
+};

@@ -1,10 +1,10 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { photoUrl } from "./photo";
-import { getAlbum, getAlbums } from "./queries";
-import { site } from "./site";
+import { albumPath, fileSpot } from "./photo";
+import { sections, site } from "./site";
 import { MAX_SCENES, storyThemes } from "./story";
 import { publicClient } from "./supabase/server";
+import type { Album } from "./types";
 
 /*
  * De gereedschappen die Claude krijgt via /mcp. De sleutel gaat bij elke aanroep mee
@@ -49,16 +49,22 @@ export function claudeServer(key: string, origin: string) {
     { name: "leonida", title: site.name, version: "1.0.0" },
     {
       instructions:
-        `${site.name} is een ${site.tagline}. Bij elk album kan één verhaal horen: een reeks scènes, elk met een foto, ` +
+        `${site.name} heeft twee onderdelen: een openbaar portfolio, en GTA 6 (18+, alleen voor de gastenlijst). Bij elk album kan één verhaal horen: een reeks scènes, elk met een foto, ` +
         "een kop en een tekst, afgespeeld in een thema. Bekijk eerst het album en de foto's zelf (fotos_zien), zodat " +
         "de tekst klopt met wat er te zien is. Schrijf in het Nederlands, tenzij de gebruiker iets anders vraagt. " +
         "Een nieuw verhaal is verborgen; maak het alleen zichtbaar als de gebruiker dat wil.",
     },
   );
-  const database = publicClient();
+  // Met de sleutel erbij laat de database ook de afgeschermde albums zien.
+  const database = publicClient({ "x-claude-key": key });
 
   async function find(slug: string) {
-    const found = await getAlbum(slug);
+    const { data: found, error } = await database
+      .from("album_overview")
+      .select("*")
+      .eq("slug", slug)
+      .maybeSingle<Album>();
+    check(error);
     if (!found) throw new Error(`Er is geen album "${slug}". Kijk in albums_bekijken.`);
     return found;
   }
@@ -70,20 +76,20 @@ export function claudeServer(key: string, origin: string) {
     check(error);
     return data as StoredStory[];
   }
-  async function save(albumId: string, slug: string, patch: Partial<StoredStory>) {
+  async function save(album: Album, patch: Partial<StoredStory>) {
     const { error } = await database.rpc("claude_save_story", {
       claude_key: key,
-      for_album: albumId,
+      for_album: album.id,
       patch,
     });
     check(error);
-    const [story] = await stories(albumId);
+    const [story] = await stories(album.id);
     const visible = story.is_live && story.scenes.length > 0;
     return json({
       opgeslagen: summary(story),
       bekijken: visible
-        ? `${origin}/albums/${slug}/verhaal`
-        : `${origin}/admin/albums/${albumId}/verhaal (nog verborgen; alleen de beheerder ziet het)`,
+        ? `${origin}${albumPath(album)}/verhaal`
+        : `${origin}/admin/albums/${album.id}/verhaal (nog verborgen; alleen de beheerder ziet het)`,
     });
   }
 
@@ -95,12 +101,23 @@ export function claudeServer(key: string, origin: string) {
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async () => {
-      const [albums, all] = await Promise.all([getAlbums(), stories()]);
+      const [albums, all] = await Promise.all([
+        database
+          .from("album_overview")
+          .select("*")
+          .order("section", { ascending: false })
+          .order("sort_order")
+          .order("created_at", { ascending: false })
+          .overrideTypes<Album[], { merge: false }>(),
+        stories(),
+      ]);
+      check(albums.error);
       return json(
-        albums.map(({ id, slug, title, description, photo_count }) => {
+        (albums.data ?? []).map(({ id, section, slug, title, description, photo_count }) => {
           const story = all.find((item) => item.album_id === id);
           return {
             album: slug,
+            onderdeel: sections[section].name,
             titel: title,
             beschrijving: description,
             fotos: photo_count,
@@ -170,16 +187,15 @@ export function claudeServer(key: string, origin: string) {
         foto_ids.map(async (id) => {
           const photo = data?.find((row) => row.id === id);
           if (!photo) return [{ type: "text" as const, text: `${id}: deze foto bestaat niet.` }];
-          const file = await fetch(photoUrl(photo.thumb_path), {
-            signal: AbortSignal.timeout(15000),
-          });
-          if (!file.ok) return [{ type: "text" as const, text: `${id}: laden is niet gelukt.` }];
+          const { bucket, key: file } = fileSpot(photo.thumb_path);
+          const { data: image } = await database.storage.from(bucket).download(file);
+          if (!image) return [{ type: "text" as const, text: `${id}: laden is niet gelukt.` }];
           return [
             { type: "text" as const, text: `${id}: ${photo.title || "zonder titel"}` },
             {
               type: "image" as const,
-              data: Buffer.from(await file.arrayBuffer()).toString("base64"),
-              mimeType: file.headers.get("content-type") ?? "image/webp",
+              data: Buffer.from(await image.arrayBuffer()).toString("base64"),
+              mimeType: image.type || "image/webp",
             },
           ];
         }),
@@ -217,7 +233,7 @@ export function claudeServer(key: string, origin: string) {
     },
     async ({ album: slug, titel, openingszin, thema, scenes, zichtbaar }) => {
       const found = await find(slug);
-      return save(found.id, slug, {
+      return save(found, {
         title: titel,
         intro: openingszin,
         theme: thema,
@@ -245,7 +261,7 @@ export function claudeServer(key: string, origin: string) {
       if (!story?.scenes.some((scene) => scene.photo_id === foto_id)) {
         throw new Error("Deze foto zit niet in het verhaal. Voeg hem toe met verhaal_opslaan.");
       }
-      return save(found.id, slug, {
+      return save(found, {
         scenes: story.scenes.map((scene) =>
           scene.photo_id === foto_id
             ? { ...scene, heading: kop ?? scene.heading, body: tekst ?? scene.body }

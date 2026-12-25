@@ -4,6 +4,7 @@ import { useState } from "react";
 import { deleteClaudeKey, newClaudeKey } from "@/lib/admin-api";
 import { formatMoment } from "@/lib/dates";
 import type { ClaudeKeyInfo } from "@/lib/types";
+import { CopyField } from "./copy-field";
 import { useAction } from "./use-action";
 
 export function ClaudeKey({
@@ -97,30 +98,6 @@ export function ClaudeKey({
           <li>Zet de connector in een gesprek aan via het plusje onder Connectors.</li>
         </ol>
       </section>
-    </div>
-  );
-}
-
-function CopyField({ label, value }: { label: string; value: string }) {
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-    } catch {
-      // Geen toegang tot het klembord: het veld is met een klik al geselecteerd.
-      setCopied(false);
-    }
-  }
-  return (
-    <div className="copy-field">
-      <label>
-        {label}
-        <input readOnly value={value} onFocus={(event) => event.target.select()} />
-      </label>
-      <button type="button" className="text-button" onClick={copy}>
-        {copied ? "Gekopieerd" : "Kopiëren"}
-      </button>
     </div>
   );
 }

@@ -67,7 +67,7 @@ export function StoryEditor({ album, saved }: { album: Album; saved: Story | nul
     <>
       <div className="admin-head">
         <h1>Verhaal van {album.title}</h1>
-        <Link href="/admin/albums">Terug naar albums</Link>
+        <Link href={`/admin/albums?deel=${album.section}`}>Terug naar albums</Link>
       </div>
       <div className="form story-editor">
         <div className="story-basics">

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { fontStyle } from "@/lib/fonts";
-import { photoUrl } from "@/lib/photo";
+import { albumPath, photoUrl } from "@/lib/photo";
 import { chance } from "@/lib/playful";
 import type { Album } from "@/lib/types";
 
@@ -19,7 +19,7 @@ export function AlbumPiles({ albums }: { albums: Album[] }) {
         return (
           <li key={album.id}>
             <Link
-              href={`/albums/${album.slug}`}
+              href={albumPath(album)}
               className="pile"
               onPointerMove={(event) => {
                 if (event.pointerType !== "mouse") return;

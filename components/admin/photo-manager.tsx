@@ -195,7 +195,7 @@ function PhotoEditor({
               name="location"
               defaultValue={photo.location}
               maxLength={120}
-              placeholder="Vice City"
+              placeholder={photo.section === "gta" ? "Vice City" : undefined}
             />
           </label>
           <label>
@@ -219,12 +219,18 @@ function PhotoEditor({
           </label>
           <label className="check">
             <input type="checkbox" name="featured" defaultChecked={photo.is_featured} />
-            <span>Favoriet op de homepage</span>
+            <span>
+              {photo.section === "gta"
+                ? "Favoriet op de voorpagina"
+                : "Op de stapel op de voorpagina"}
+            </span>
           </label>
-          <label>
-            Foto van de dag op
-            <input name="day" type="date" min={today} />
-          </label>
+          {photo.section === "gta" && (
+            <label>
+              Foto van de dag op
+              <input name="day" type="date" min={today} />
+            </label>
+          )}
           {error && (
             <p className="error" role="alert">
               {error}

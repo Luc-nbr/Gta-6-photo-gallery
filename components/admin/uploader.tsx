@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { uploadPhoto } from "@/lib/admin-api";
 import { ACCEPTED_TYPES, MAX_FILE_SIZE } from "@/lib/process-image";
+import type { Section } from "@/lib/site";
 import type { Album } from "@/lib/types";
 
 type Item = {
@@ -23,7 +24,15 @@ function problemWith(file: File) {
   return undefined;
 }
 
-export function Uploader({ albums, defaultAlbum }: { albums: Album[]; defaultAlbum: string }) {
+export function Uploader({
+  section,
+  albums,
+  defaultAlbum,
+}: {
+  section: Section;
+  albums: Album[];
+  defaultAlbum: string;
+}) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<Item[]>([]);
@@ -48,7 +57,7 @@ export function Uploader({ albums, defaultAlbum }: { albums: Album[]; defaultAlb
     for (const item of next) {
       started.current.add(item.id);
       patch(item.id, { status: "busy" });
-      uploadPhoto(item.file, item)
+      uploadPhoto(item.file, { ...item, section })
         .then(() => patch(item.id, { status: "done" }))
         .catch((error: unknown) =>
           patch(item.id, {
@@ -57,7 +66,7 @@ export function Uploader({ albums, defaultAlbum }: { albums: Album[]; defaultAlb
           }),
         );
     }
-  }, [items]);
+  }, [items, section]);
 
   useEffect(() => {
     if (!busy) {
@@ -113,7 +122,9 @@ export function Uploader({ albums, defaultAlbum }: { albums: Album[]; defaultAlb
           add(event.dataTransfer.files);
         }}
       >
-        <p className="dropzone-title">Sleep je screenshots hierheen</p>
+        <p className="dropzone-title">
+          {section === "gta" ? "Sleep je screenshots hierheen" : "Sleep je foto’s hierheen"}
+        </p>
         <button type="button" className="button" onClick={() => input.current?.click()}>
           Foto’s kiezen
         </button>
@@ -143,20 +154,23 @@ export function Uploader({ albums, defaultAlbum }: { albums: Album[]; defaultAlb
             ))}
           </select>
         </label>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={keepOriginal}
-            onChange={(event) => setKeepOriginal(event.target.checked)}
-          />
-          <span>
-            Origineel ook bewaren
-            <small>
-              Zonder vinkje bewaart de site een versie van maximaal 2560 pixels breed. Dat scheelt
-              veel opslagruimte.
-            </small>
-          </span>
-        </label>
+        {/* Portfoliobestanden zijn openbaar; daar komt het volle origineel dus niet bij. */}
+        {section === "gta" && (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={keepOriginal}
+              onChange={(event) => setKeepOriginal(event.target.checked)}
+            />
+            <span>
+              Origineel ook bewaren
+              <small>
+                Zonder vinkje bewaart de site een versie van maximaal 2560 pixels breed. Dat scheelt
+                veel opslagruimte.
+              </small>
+            </span>
+          </label>
+        )}
         {items.length > 0 && (
           <div className="upload-status" aria-live="polite">
             <progress max={items.length} value={done + failed.length} />

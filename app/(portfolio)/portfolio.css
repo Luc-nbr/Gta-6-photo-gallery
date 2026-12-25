@@ -1,0 +1,690 @@
+/*
+ * Ruigrok Fotografie. Wit papier of een donkere kamer, veel ruimte, en één ruw randje:
+ * elke afdruk is aan één kant met de hand gescheurd. Goud is alleen het vetpotlood.
+ */
+.folio {
+  --display: "Sansita", "Gill Sans", "Optima", sans-serif;
+  --title: var(--ink);
+  --paper: light-dark(#f3eee2, #efe8d8);
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  position: relative;
+}
+.folio :is(h1, h2) {
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.folio h1 {
+  font-size: clamp(3.3rem, 8.4vw, 8.6rem);
+  overflow-wrap: anywhere;
+}
+.folio h2 {
+  font-size: clamp(2.1rem, 4.6vw, 4.2rem);
+}
+.folio-page {
+  display: grid;
+  justify-items: start;
+  gap: clamp(20px, 2.4vw, 36px);
+  padding-top: clamp(28px, 5vw, 88px);
+}
+.folio-page > :is(section, .rows-grid, .covers, .pager) {
+  width: 100%;
+}
+.folio-lead {
+  margin: 0;
+  max-width: 48ch;
+  font-size: clamp(1.25rem, 1.7vw, 1.6rem);
+  line-height: 1.4;
+  white-space: pre-line;
+}
+
+/* ------------------------------------------------------------ potloodstrepen */
+
+.pencil-link {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+}
+button.pencil-link {
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.pencil-link::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  bottom: -0.1em;
+  left: -3px;
+  height: max(7px, 0.16em);
+  background: var(--gold);
+  -webkit-mask: var(--stroke) center / 100% 100% no-repeat;
+  mask: var(--stroke) center / 100% 100% no-repeat;
+  --stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6.2C22 3 41 7.4 66 5.1S118 3 139 5.6s42 .3 60-1.9l.6 1.9c-20 2.6-39 4.3-62 2.1-24-2.3-45 1-70 .7C44 8.200 23 6.500 1 8.300z'/%3E%3C/svg%3E");
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.45s var(--out);
+}
+.pencil-link:is(:hover, :focus-visible, [aria-current])::after,
+.reach .pencil-link::after,
+.about address .pencil-link::after,
+.stack-foot .pencil-link::after,
+.strip-end .pencil-link::after,
+.single-text .pencil-link::after,
+.door-ask .pencil-link::after {
+  clip-path: inset(0 0 0 0);
+}
+/* Staat de streep er al, dan wordt hij bij aanwijzen opnieuw gezet. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.reach, .about address, .stack-foot, .strip-end, .single-text, .door-ask)
+    .pencil-link:hover::after {
+    animation: draw 0.5s var(--out);
+  }
+}
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+.pencil {
+  position: absolute;
+  z-index: 3;
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.pencil[data-on] {
+  opacity: 1;
+}
+.pencil path {
+  fill: none;
+  stroke: #e9bd5c;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+
+/* Een knop van afgescheurd goudpapier. */
+.torn-button {
+  display: inline-block;
+  min-height: 52px;
+  padding: 13px 38px 13px 24px;
+  border: 0;
+  background: var(--gold);
+  color: var(--on-gold);
+  font: 650 1.12rem/1.45 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 6px) 0,
+    calc(100% - 4px) 8%,
+    calc(100% - 5px) 15%,
+    calc(100% - 9px) 24%,
+    calc(100% - 10px) 33%,
+    calc(100% - 8px) 41%,
+    calc(100% - 11px) 50%,
+    calc(100% - 10px) 58%,
+    calc(100% - 5px) 67%,
+    calc(100% - 3px) 76%,
+    calc(100% - 4px) 84%,
+    calc(100% - 1px) 93%,
+    calc(100% - 2px) 100%,
+    0 100%
+  );
+  transition:
+    background-color 0.2s,
+    padding 0.5s var(--spring);
+}
+.torn-button:hover:enabled,
+a:is(.torn-button:hover, .sealed-link:hover) .torn-button,
+a.torn-button:hover {
+  padding-right: 50px;
+  background: var(--gold-bright);
+}
+.torn-button:focus-visible {
+  outline: 2px solid var(--on-gold);
+  outline-offset: -7px;
+}
+
+/* --------------------------------------------------------------- kop en voet */
+
+.folio-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 32px;
+  min-height: 84px;
+  padding-block: 12px;
+}
+.folio-brand {
+  color: var(--ink);
+  font: 700 1.5rem/1.2 var(--display);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+/* Op de voorpagina staat de naam al groot. */
+@media (min-width: 761px) {
+  .folio:has(.hero) .folio-brand {
+    visibility: hidden;
+  }
+}
+.folio-head nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.6vw, 40px);
+  font-size: 1.2rem;
+}
+.folio-head nav a {
+  padding-block: 8px;
+  white-space: nowrap;
+}
+.folio-head nav .pencil-link::after {
+  bottom: 2px;
+}
+.folio-head small {
+  color: var(--soft);
+  font-size: 0.8em;
+}
+.folio-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 32px;
+  padding-block: 28px 36px;
+}
+.folio-foot p {
+  margin: 0 auto 0 0;
+}
+.folio-foot a {
+  padding-block: 8px;
+}
+
+/* ---------------------------------------------------------- gescheurd papier */
+
+.torn {
+  display: block;
+  filter: drop-shadow(0 1px 1px rgb(30 20 0 / 0.28)) drop-shadow(0 12px 18px rgb(30 20 0 / 0.2));
+}
+.torn-paper {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--paper);
+}
+.torn-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.torn-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.torn-image :is(.stage, .stage canvas) {
+  background-color: var(--paper);
+}
+
+/* --------------------------------------------------------------- voorpagina */
+
+.hero {
+  display: grid;
+  gap: 32px clamp(28px, 4vw, 80px);
+  padding-top: clamp(8px, 1vw, 20px);
+}
+.hero-text {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: clamp(18px, 2.2vw, 34px);
+}
+.hero-text p {
+  margin: 0;
+  max-width: 26ch;
+  font-size: clamp(1.3rem, 1.9vw, 1.8rem);
+  line-height: 1.3;
+}
+.stack {
+  min-width: 0;
+}
+.stack-sheets {
+  position: relative;
+  height: min(68svh, 40vw);
+  container-type: size;
+}
+.stack-sheet {
+  position: absolute;
+  inset: 0;
+  width: min(94cqw, 92cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  margin: auto;
+  transform: rotate(var(--rest));
+}
+.stack-sheet .torn {
+  width: 100%;
+  height: 100%;
+}
+a.stack-sheet {
+  cursor: grab;
+  touch-action: pan-y;
+  transform: translate(var(--x, 0px), var(--y, 0px)) rotate(calc(var(--rest) + var(--turn, 0deg)));
+  transition: transform 0.6s var(--spring);
+}
+a.stack-sheet[data-held] {
+  cursor: grabbing;
+  transition: none;
+}
+.stack-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 48px;
+  padding: 6px 3% 0;
+}
+.stack-foot p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.stack-foot button {
+  flex: none;
+}
+.stack-foot .pencil-link::after {
+  bottom: 4px;
+}
+@media (min-width: 761px) {
+  .hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    min-height: calc(100svh - 110px);
+    align-items: center;
+  }
+  .folio .hero h1 {
+    font-size: clamp(3rem, 8.1vw, 9.4rem);
+  }
+}
+@media (max-width: 760px) {
+  .folio-head {
+    min-height: 0;
+  }
+  .folio-head nav {
+    width: 100%;
+  }
+  .folio-head nav button {
+    margin-left: auto;
+  }
+  .stack-sheets {
+    height: min(54svh, 74vw);
+  }
+  .folio:has(.hero) .folio-brand {
+    display: none;
+  }
+}
+
+.serie {
+  margin-top: clamp(80px, 11vw, 190px);
+}
+.serie-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px clamp(24px, 4vw, 72px);
+}
+.serie-head h2 {
+  overflow-wrap: anywhere;
+}
+.serie-head p {
+  flex: 0 1 46ch;
+  margin: 0;
+  color: var(--soft);
+  font-size: 1.2rem;
+}
+.strip {
+  --row: clamp(210px, 31vw, 520px);
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.8vw, 32px);
+  padding: 34px var(--gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+.strip::-webkit-scrollbar {
+  display: none;
+}
+.strip[data-held],
+.strip[data-held] a {
+  cursor: grabbing;
+}
+.strip li:not(.strip-end) {
+  flex: none;
+  width: calc(var(--row) * var(--ratio));
+  max-width: 86vw;
+  translate: 0 var(--dy);
+}
+.strip a[data-circle] {
+  display: block;
+}
+.strip-end {
+  flex: none;
+  padding-inline: clamp(18px, 3vw, 60px);
+  font: 400 clamp(1.4rem, 2.4vw, 2.2rem) / 1.2 var(--display);
+}
+.rows-image {
+  display: block;
+}
+.rows-image img {
+  width: 100%;
+  height: auto;
+}
+.rows-grid {
+  --row: clamp(170px, 24vw, 400px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(18px, 2vw, 34px);
+}
+.rows-grid li {
+  flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+  min-width: 0;
+}
+/* Houdt de laatste rij op normale hoogte. */
+.rows-grid::after {
+  content: "";
+  flex: 1000 1 0;
+}
+@media (max-width: 640px) {
+  .rows-grid::after {
+    content: none;
+  }
+}
+.rows-grid a {
+  display: block;
+  text-decoration: none;
+}
+.rows-title {
+  display: block;
+  padding-top: 8px;
+  overflow-wrap: anywhere;
+}
+.folio-page section > h2 {
+  margin: clamp(56px, 8vw, 130px) 0 clamp(22px, 3vw, 44px);
+}
+
+.reach {
+  display: grid;
+  justify-items: start;
+  gap: clamp(14px, 1.8vw, 26px);
+  margin-top: clamp(90px, 13vw, 220px);
+  font-size: 1.35rem;
+}
+.folio .reach h2 {
+  font-size: clamp(1.7rem, 2.6vw, 2.5rem);
+}
+.reach-mail {
+  max-width: 100%;
+  font: 700 clamp(1.5rem, 5.6vw, 5.4rem) / 1.12 var(--display);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* ----------------------------------------------------------------- envelop */
+
+.sealed {
+  margin-top: clamp(90px, 13vw, 220px);
+}
+.sealed-link {
+  display: grid;
+  gap: 32px clamp(32px, 6vw, 110px);
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+.sealed-text {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  max-width: 34ch;
+  font-size: 1.25rem;
+}
+.sealed-text strong {
+  font: 700 clamp(2.4rem, 5vw, 4.6rem) / 1 var(--display);
+  letter-spacing: -0.02em;
+}
+@media (min-width: 761px) {
+  .sealed-link {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+.envelope {
+  --gold-shade: color-mix(in srgb, var(--gold) 86%, #3a2500);
+  position: relative;
+  display: block;
+  width: min(100%, 560px);
+  aspect-ratio: 3 / 2;
+  rotate: -2.4deg;
+  perspective: 1400px;
+  filter: drop-shadow(0 2px 2px rgb(30 20 0 / 0.3)) drop-shadow(0 18px 26px rgb(30 20 0 / 0.26));
+}
+.envelope > span {
+  position: absolute;
+  inset: 0;
+}
+.envelope-back {
+  background: color-mix(in srgb, var(--gold) 58%, #2a1a00);
+}
+.envelope > .envelope-letter {
+  inset: 7% 6% 6%;
+  background: var(--paper);
+  transition: translate 0.9s 0.45s var(--out);
+}
+.envelope-sides {
+  background: var(--gold-shade);
+  clip-path: polygon(0 0, 47% 52%, 0 100%, 100% 100%, 53% 52%, 100% 0, 100% 100%, 0 100%);
+}
+.envelope-front {
+  background: var(--gold);
+  clip-path: polygon(0 100%, 46% 50%, 50% 47.5%, 54% 50%, 100% 100%);
+  z-index: 1;
+}
+.envelope > .envelope-flap {
+  bottom: 38%;
+  z-index: 2;
+  background: var(--gold-bright);
+  clip-path: polygon(0 0, 100% 0, 54.5% 91%, 52.5% 96.5%, 50% 98.5%, 47.5% 96.5%, 45.5% 91%);
+  transform-origin: 50% 0;
+  transition: transform 0.8s var(--out);
+}
+.envelope > .envelope-seal {
+  inset: auto;
+  top: 49%;
+  left: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 19%;
+  aspect-ratio: 1;
+  background: #14110b;
+  color: #ecca7c;
+  font: 700 clamp(1.1rem, 2.4vw, 1.9rem) / 1 var(--display);
+  /* Lak vloeit nooit in een perfecte cirkel uit. */
+  border-radius: 47% 53% 51% 49% / 52% 46% 54% 48%;
+  translate: -50% 0;
+  rotate: 9deg;
+  transition:
+    rotate 0.7s var(--spring),
+    scale 0.5s var(--out),
+    opacity 0.3s;
+}
+.sealed-link:hover .envelope-flap {
+  transform: rotateX(16deg);
+}
+.sealed-link:hover .envelope-seal {
+  rotate: -8deg;
+}
+.door .envelope {
+  transition: translate 0.9s 0.2s var(--out);
+}
+/* Maakt boven plek voor de klep. */
+.door .envelope[data-open] {
+  translate: 0 14%;
+}
+.door-form {
+  transition: opacity 0.3s;
+}
+.door-form[inert] {
+  opacity: 0;
+}
+.envelope[data-open] .envelope-seal {
+  scale: 1.5;
+  opacity: 0;
+}
+.envelope[data-open] .envelope-flap {
+  z-index: 0;
+  transform: rotateX(180deg);
+  transition:
+    transform 0.8s 0.2s var(--out),
+    z-index 0s 0.5s;
+}
+.envelope[data-open] .envelope-letter {
+  translate: 0 -46%;
+}
+
+.door {
+  display: grid;
+  gap: 40px clamp(36px, 7vw, 130px);
+  align-items: center;
+  padding-top: clamp(40px, 8vw, 130px);
+}
+.door > div {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+}
+.folio .door h1 {
+  font-size: clamp(2.5rem, 5vw, 5rem);
+}
+@media (min-width: 861px) {
+  .door {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 860px) {
+  .door .envelope {
+    width: min(82%, 380px);
+  }
+}
+.door-form {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  width: min(100%, 420px);
+}
+.door-form > label:first-of-type {
+  width: 100%;
+}
+.door-form input[name="code"] {
+  min-height: 58px;
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.door-ask {
+  margin: 0;
+}
+
+/* ------------------------------------------------------ series en losse foto */
+
+.covers {
+  display: grid;
+  gap: clamp(44px, 6vw, 96px) clamp(28px, 6vw, 110px);
+}
+@media (min-width: 700px) {
+  .covers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .covers li:nth-child(even) {
+    margin-top: clamp(40px, 8vw, 140px);
+  }
+  .covers li:nth-child(odd):not(:first-child) {
+    margin-top: calc(clamp(40px, 8vw, 140px) * -1);
+  }
+}
+.covers a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.covers .torn {
+  aspect-ratio: 5 / 4;
+  transition: rotate 0.7s var(--spring);
+}
+.covers a:hover .torn {
+  rotate: -1.4deg;
+}
+.covers li:nth-child(even) a:hover .torn {
+  rotate: 1.4deg;
+}
+.covers-title {
+  display: block;
+  padding-top: 20px;
+  font: 700 clamp(1.8rem, 3.2vw, 3rem) / 1.05 var(--display);
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.covers-count {
+  color: var(--soft);
+}
+.single {
+  display: grid;
+  gap: clamp(24px, 3vw, 52px);
+  padding-top: clamp(12px, 2vw, 32px);
+}
+.single > div:first-child {
+  width: min(100%, 80svh * var(--ratio));
+}
+.single-text {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.single-text p {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 1.25rem;
+  white-space: pre-line;
+}
+.folio .single-text h1 {
+  font-size: clamp(2.2rem, 4.6vw, 4.4rem);
+}
+.about-text {
+  margin: 0;
+  max-width: 40ch;
+  font-size: clamp(1.4rem, 2.3vw, 2.1rem);
+  line-height: 1.36;
+  white-space: pre-line;
+}
+.about address {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  margin-top: 20px;
+  font-size: 1.4rem;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+.folio .lightbox-text h2 {
+  font-size: 1.8rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pencil-link::after {
+    transition: none;
+  }
+}

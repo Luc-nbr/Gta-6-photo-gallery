@@ -1,50 +1,61 @@
 import { cache } from "react";
 import { today } from "./dates";
-import { site, TABLE_PHOTOS } from "./site";
+import { site, TABLE_PHOTOS, type Section } from "./site";
 import { STORY_COLUMNS, toStory, type Story } from "./story";
 import { publicClient, sessionClient } from "./supabase/server";
-import type { Album, ClaudeKeyInfo, Photo, PlannedDay } from "./types";
+import type { Album, ClaudeKeyInfo, Guest, Photo, PlannedDay, Profile } from "./types";
 
 function check(error: { message: string } | null) {
   if (error) throw new Error(`Supabase: ${error.message}`);
 }
 
+/** Het portfolio mag iedereen lezen; voor GTA 6 gaat de code of de sessie van de bezoeker mee. */
+async function reader(section: Section) {
+  return section === "portfolio" ? publicClient() : sessionClient();
+}
+
+/** De indeling in onderdelen bestaat pas na de database-update; tot dan blijft alles dicht. */
+const isOutdated = (error: { code?: string } | null) => error?.code === "42703";
+
 const UUID = /^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 export async function getPhotoOfTheDay(): Promise<Photo | null> {
-  const { data, error } = await publicClient().rpc("photo_of_the_day", { for_day: today() });
+  const { data, error } = await (
+    await sessionClient()
+  ).rpc("photo_of_the_day", { for_day: today() });
   check(error);
   return (data as Photo[])[0] ?? null;
 }
 
 /** De losse foto's op de fototafel: elke dag een ander groepje, of wat de beheerder koos. */
 export async function getTablePhotos(): Promise<Photo[]> {
-  const { data, error } = await publicClient().rpc("table_photos", {
-    for_day: today(),
-    amount: TABLE_PHOTOS,
-  });
-  // De database-update is nog niet uitgevoerd: neem zolang de nieuwste.
-  if (error?.code === "PGRST202") return getLatestPhotos(TABLE_PHOTOS + 1);
+  const { data, error } = await (
+    await sessionClient()
+  ).rpc("table_photos", { for_day: today(), amount: TABLE_PHOTOS });
   check(error);
   return data as Photo[];
 }
 
 export async function getAlbums(
+  section: Section,
   options: { featured?: boolean; withPhotos?: boolean; previews?: boolean } = {},
 ) {
-  let query = publicClient()
+  const supabase = await reader(section);
+  let query = supabase
     .from("album_overview")
     .select("*")
+    .eq("section", section)
     .order("sort_order")
     .order("created_at", { ascending: false });
   if (options.featured) query = query.eq("is_featured", true);
   if (options.withPhotos) query = query.gt("photo_count", 0);
   const { data, error } = await query;
+  if (isOutdated(error)) return [];
   check(error);
   const albums = data as Album[];
   if (!options.previews || albums.length === 0) return albums;
 
-  const { data: rows, error: previewError } = await publicClient()
+  const { data: rows, error: previewError } = await supabase
     .from("albums")
     .select("id, photos!photos_album_id_fkey(thumb_path)")
     .in(
@@ -60,22 +71,48 @@ export async function getAlbums(
   return albums.map((album) => ({ ...album, previews: previews.get(album.id) }));
 }
 
-export const getAlbum = cache(async (slug: string): Promise<Album | null> => {
-  const { data, error } = await publicClient()
+export const getAlbum = cache(async (section: Section, slug: string): Promise<Album | null> => {
+  const { data, error } = await (
+    await reader(section)
+  )
     .from("album_overview")
     .select("*")
+    .eq("section", section)
     .eq("slug", slug)
     .maybeSingle();
+  if (isOutdated(error)) return null;
   check(error);
   return data as Album | null;
 });
 
+/** Series voor de voorkant van het portfolio: elk album met zijn eerste foto's. */
+export async function getSeries(limit: number) {
+  const all = await getAlbums("portfolio", { withPhotos: true });
+  const featured = all.filter((album) => album.is_featured);
+  const albums = (featured.length > 0 ? featured : all).slice(0, limit);
+  return Promise.all(
+    albums.map(async (album) => {
+      const { data, error } = await publicClient()
+        .from("photos")
+        .select("*")
+        .eq("album_id", album.id)
+        .order("created_at", { ascending: false })
+        .order("id")
+        .limit(9);
+      check(error);
+      return { album, photos: data as Photo[] };
+    }),
+  );
+}
+
 /** Het verhaal bij een album; null als er geen is of als het nog niet live staat. */
-export const getStory = cache(async (albumId: string): Promise<Story | null> => {
-  const { data, error } = await publicClient()
+export const getStory = cache(async (album: Album): Promise<Story | null> => {
+  const { data, error } = await (
+    await reader(album.section)
+  )
     .from("stories")
     .select(STORY_COLUMNS)
-    .eq("album_id", albumId)
+    .eq("album_id", album.id)
     .order("position", { referencedTable: "story_scenes" })
     .maybeSingle();
   // De database-update voor verhalen is nog niet uitgevoerd.
@@ -119,53 +156,72 @@ export async function getClaudeKey(): Promise<ClaudeKeyInfo | null> {
 
 export const getPhoto = cache(
   async (
+    section: Section,
     id: string,
   ): Promise<(Photo & { album: { slug: string; title: string } | null }) | null> => {
     if (!UUID.test(id)) return null;
-    const { data, error } = await publicClient()
+    const { data, error } = await (
+      await reader(section)
+    )
       .from("photos")
       .select("*, album:albums!photos_album_id_fkey(slug, title)")
+      .eq("section", section)
       .eq("id", id)
       .maybeSingle();
+    if (isOutdated(error)) return null;
     check(error);
     return data;
   },
 );
 
-export async function getFeaturedPhotos(limit: number) {
-  const { data, error } = await publicClient()
+export async function getFeaturedPhotos(section: Section, limit: number) {
+  const { data, error } = await (
+    await reader(section)
+  )
     .from("photos")
     .select("*")
+    .eq("section", section)
     .eq("is_featured", true)
     .order("created_at", { ascending: false })
     .order("id")
     .limit(limit);
+  if (isOutdated(error)) return [];
   check(error);
   return data as Photo[];
 }
 
-export async function getLatestPhotos(limit: number) {
-  const { data, error } = await publicClient()
+export async function getLatestPhotos(section: Section, limit: number) {
+  const { data, error } = await (
+    await reader(section)
+  )
     .from("photos")
     .select("*")
+    .eq("section", section)
     .order("created_at", { ascending: false })
     .order("id")
     .limit(limit);
+  if (isOutdated(error)) return [];
   check(error);
   return data as Photo[];
 }
 
 /** Een pagina foto's; album "none" betekent: foto's zonder album. */
-export async function getPhotoPage(page: number, album?: string) {
+export async function getPhotoPage(section: Section, page: number, album?: string) {
+  const supabase = await reader(section);
   const from = (page - 1) * site.photosPerPage;
   const select = (head: boolean) => {
-    let query = publicClient().from("photos").select("*", { count: "exact", head });
+    let query = supabase
+      .from("photos")
+      .select("*", { count: "exact", head })
+      .eq("section", section);
     if (album === "none") query = query.is("album_id", null);
     else if (album && UUID.test(album)) query = query.eq("album_id", album);
     return query;
   };
   // Eerst tellen: een bereik voorbij het einde geeft bij Supabase een fout.
   const { count, error: countError } = await select(true);
+  // Een telling geeft bij een fout geen code terug; zonder update is er nog geen portfolio.
+  if (countError && section === "portfolio") return { photos: [] as Photo[], total: 0, pages: 1 };
   check(countError);
   const total = count ?? 0;
   const pages = Math.max(1, Math.ceil(total / site.photosPerPage));
@@ -180,7 +236,7 @@ export async function getPhotoPage(page: number, album?: string) {
 
 /** Dagen vanaf vandaag waarvoor de beheerder zelf iets koos. */
 export async function getPlannedDays(): Promise<PlannedDay[]> {
-  const supabase = publicClient();
+  const supabase = await sessionClient();
   const [big, loose] = await Promise.all([
     supabase.from("daily_photos").select("day, photo:photos!inner(*)").gte("day", today()),
     supabase.from("daily_table").select("day").gte("day", today()),
@@ -197,6 +253,29 @@ export async function getPlannedDays(): Promise<PlannedDay[]> {
   }
   return [...days.values()].sort((a, b) => a.day.localeCompare(b.day));
 }
+
+export async function getGuests(): Promise<Guest[]> {
+  const { data, error } = await (
+    await sessionClient()
+  )
+    .from("guests")
+    .select("id, name, created_at, adult_since, last_seen_at")
+    .order("name");
+  check(error);
+  return data ?? [];
+}
+
+const EMPTY_PROFILE: Profile = { intro: "", about: "", email: "", phone: "", instagram: "" };
+
+export const getProfile = cache(async (): Promise<Profile> => {
+  const { data, error } = await publicClient()
+    .from("profile")
+    .select("intro, about, email, phone, instagram")
+    .maybeSingle();
+  if (error?.code === "PGRST205") return EMPTY_PROFILE;
+  check(error);
+  return data ?? EMPTY_PROFILE;
+});
 
 export function pageNumber(value: string | string[] | undefined) {
   const page = Number(value);

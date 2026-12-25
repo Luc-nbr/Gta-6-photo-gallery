@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { photoPath } from "@/lib/photo";
 import { isPlainClick, prefersCalm } from "@/lib/playful";
 import type { Photo } from "@/lib/types";
 import { Lightbox } from "./lightbox";
@@ -122,7 +123,7 @@ export function SlideWheel({ photos }: { photos: Photo[] }) {
           {photos.map((item, index) => (
             <li key={item.id} style={{ "--index": index } as CSSProperties}>
               <a
-                href={`/foto/${item.id}`}
+                href={photoPath(item)}
                 className="paper"
                 onFocus={(event) => {
                   if (event.currentTarget.matches(":focus-visible")) go(index);

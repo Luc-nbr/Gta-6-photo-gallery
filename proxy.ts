@@ -2,10 +2,13 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isConfigured, supabaseKey, supabaseUrl } from "./lib/env";
 
-/** Houdt de sessie van de beheerder geldig en stuurt bezoekers zonder sessie door. */
+/** Houdt de sessie van de beheerder geldig en stuurt bezoekers zonder sessie weg uit het beheer. */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
-  if (!isConfigured) return response;
+  const { pathname } = request.nextUrl;
+  const isAdmin = pathname.startsWith("/admin");
+  const hasSession = request.cookies.getAll().some(({ name }) => name.startsWith("sb-"));
+  if (!isConfigured || (!isAdmin && !hasSession)) return response;
 
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
@@ -20,7 +23,7 @@ export async function proxy(request: NextRequest) {
   });
   const { data } = await supabase.auth.getUser();
 
-  if (!data.user && request.nextUrl.pathname !== "/admin/login") {
+  if (isAdmin && !data.user && pathname !== "/admin/login") {
     const redirect = NextResponse.redirect(new URL("/admin/login", request.url));
     // Verlopen sessiecookies ook bij de omleiding opruimen.
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
@@ -29,4 +32,5 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: "/admin/:path*" };
+// Niet bij elke losse foto: /gta/beeld blijft erbuiten.
+export const config = { matcher: ["/admin/:path*", "/gta/((?!beeld).*)", "/gta"] };

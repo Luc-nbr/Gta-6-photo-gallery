@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { photoAlt } from "@/lib/photo";
+import { photoAlt, photoPath } from "@/lib/photo";
 import { chance, isPlainClick, prefersCalm } from "@/lib/playful";
 import type { Photo } from "@/lib/types";
 import { DevelopStage } from "./develop-stage";
@@ -332,7 +332,7 @@ export function PhotoTable({ photos, day }: { photos: Photo[]; day: string }) {
             ref={(element) => {
               prints.current[index] = element;
             }}
-            href={`/foto/${photo.id}`}
+            href={photoPath(photo)}
             className="table-print"
             data-slot={index}
             style={

@@ -1,8 +1,10 @@
 import { AlbumManager } from "@/components/admin/album-manager";
 import { getAlbums } from "@/lib/queries";
+import { sectionOf } from "@/lib/site";
 import { requireAdmin } from "@/lib/supabase/server";
 
-export default async function AdminAlbumsPage() {
+export default async function AdminAlbumsPage({ searchParams }: PageProps<"/admin/albums">) {
   await requireAdmin();
-  return <AlbumManager albums={await getAlbums()} />;
+  const section = sectionOf((await searchParams).deel);
+  return <AlbumManager key={section} section={section} albums={await getAlbums(section)} />;
 }

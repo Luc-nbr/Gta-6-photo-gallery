@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import { photoPath } from "@/lib/photo";
 import { chance, isPlainClick } from "@/lib/playful";
 import type { Photo } from "@/lib/types";
 import { Lightbox } from "./lightbox";
@@ -35,7 +36,7 @@ export function PhotoGrid({ photos }: { photos: Photo[] }) {
               }
             >
               <a
-                href={`/foto/${photo.id}`}
+                href={photoPath(photo)}
                 className="paper"
                 onClick={(event) => {
                   if (!isPlainClick(event)) return;

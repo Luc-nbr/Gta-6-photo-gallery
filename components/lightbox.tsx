@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { downloadUrl, photoAlt, photoUrl } from "@/lib/photo";
+import { downloadUrl, photoAlt, photoPath, photoUrl } from "@/lib/photo";
 import type { Photo } from "@/lib/types";
 import { Loupe } from "./loupe";
 
@@ -82,8 +82,8 @@ export function Lightbox({
         >
           Loep
         </button>
-        <a href={`/foto/${photo.id}`}>Fotopagina</a>
-        <a href={downloadUrl(photo)}>Download</a>
+        <a href={photoPath(photo)}>Fotopagina</a>
+        {photo.section === "gta" && <a href={downloadUrl(photo)}>Download</a>}
         <button ref={closeButton} type="button" onClick={onClose}>
           Sluiten
         </button>

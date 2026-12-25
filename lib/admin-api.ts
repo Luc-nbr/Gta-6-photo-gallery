@@ -1,8 +1,9 @@
-import { BUCKET, photoFiles } from "./photo";
+import { fileSpot, photoFiles } from "./photo";
 import { processImage } from "./process-image";
 import { STORY_PHOTO, type Story, type StoryPhoto } from "./story";
+import type { Section } from "./site";
 import { browserClient } from "./supabase/client";
-import type { Album, Photo } from "./types";
+import type { Album, Photo, Profile } from "./types";
 
 /*
  * Alle wijzigingen gaan rechtstreeks van de browser naar Supabase. De beveiliging
@@ -16,11 +17,13 @@ function check(error: { message: string; code?: string } | null) {
   }
   // De kolom, tabel of functie bestaat nog niet.
   if (["PGRST202", "PGRST204", "PGRST205"].includes(error.code ?? "")) {
-    const file = /claude/.test(error.message)
-      ? "20261228000000_claude.sql"
-      : /stor(y|ies)/.test(error.message)
-        ? "20261227000000_verhalen.sql"
-        : "20261226000000_albums_en_fototafel.sql";
+    const file = /guest|profile/.test(error.message)
+      ? "20261229000000_ruigrok.sql"
+      : /claude/.test(error.message)
+        ? "20261228000000_claude.sql"
+        : /stor(y|ies)/.test(error.message)
+          ? "20261227000000_verhalen.sql"
+          : "20261226000000_albums_en_fototafel.sql";
     throw new Error(`Je database mist een update. Voer ${file} uit in de SQL Editor van Supabase.`);
   }
   throw new Error(error.message);
@@ -42,9 +45,20 @@ const EXTENSIONS: Record<string, string> = {
   "image/avif": "avif",
 };
 
+async function removeFiles(paths: string[]) {
+  let problem = null;
+  for (const name of ["portfolio", "photos"]) {
+    const keys = paths.map(fileSpot).flatMap(({ bucket, key }) => (bucket === name ? [key] : []));
+    if (keys.length === 0) continue;
+    const { error } = await browserClient().storage.from(name).remove(keys);
+    problem ??= error;
+  }
+  return problem;
+}
+
 export async function uploadPhoto(
   file: File,
-  options: { albumId: string | null; keepOriginal: boolean },
+  options: { section: Section; albumId: string | null; keepOriginal: boolean },
 ) {
   const image = await processImage(file);
   const supabase = browserClient();
@@ -54,11 +68,13 @@ export async function uploadPhoto(
     ["large", image.large],
   ];
   if (options.keepOriginal) files.push(["original", file]);
-  const paths = files.map(([name, body]) => `${id}/${name}.${EXTENSIONS[body.type]}`);
+  const folder = options.section === "portfolio" ? "portfolio/" : "";
+  const paths = files.map(([name, body]) => `${folder}${id}/${name}.${EXTENSIONS[body.type]}`);
 
   try {
     for (const [index, [, body]] of files.entries()) {
-      const { error } = await supabase.storage.from(BUCKET).upload(paths[index], body, {
+      const { bucket, key } = fileSpot(paths[index]);
+      const { error } = await supabase.storage.from(bucket).upload(key, body, {
         contentType: body.type,
         cacheControl: "31536000",
       });
@@ -66,6 +82,7 @@ export async function uploadPhoto(
     }
     const { error } = await supabase.from("photos").insert({
       id,
+      section: options.section,
       album_id: options.albumId,
       thumb_path: paths[0],
       large_path: paths[1],
@@ -77,7 +94,7 @@ export async function uploadPhoto(
     check(error);
   } catch (error) {
     // Geen losse bestanden achterlaten als het halverwege misgaat.
-    await supabase.storage.from(BUCKET).remove(paths);
+    await removeFiles(paths);
     throw error;
   }
 }
@@ -108,10 +125,7 @@ export async function deletePhotos(photos: Photo[]) {
   check(error);
   const deleted = new Set((data ?? []).map((row) => row.id));
   const paths = photos.filter((photo) => deleted.has(photo.id)).flatMap(photoFiles);
-  if (paths.length > 0) {
-    const { error: storageError } = await supabase.storage.from(BUCKET).remove(paths);
-    check(storageError);
-  }
+  check(await removeFiles(paths));
   checkRows(data, photos.length);
 }
 
@@ -131,10 +145,10 @@ type AlbumValues = Pick<Album, "title" | "description" | "is_featured" | "font">
 export const PICK_PAGE = 48;
 export type PickPhoto = StoryPhoto;
 
-/** Foto's om uit te kiezen, nieuwste eerst; zonder album de hele galerij. */
+/** Foto's om uit te kiezen, nieuwste eerst; zonder album alle foto's uit GTA 6. */
 export async function getPickPhotos(albumId: string | undefined, from: number) {
   let query = browserClient().from("photos").select(STORY_PHOTO);
-  if (albumId) query = query.eq("album_id", albumId);
+  query = albumId ? query.eq("album_id", albumId) : query.eq("section", "gta");
   const { data, error } = await query
     .order("created_at", { ascending: false })
     .order("id")
@@ -143,7 +157,7 @@ export async function getPickPhotos(albumId: string | undefined, from: number) {
   return (data ?? []) as PickPhoto[];
 }
 
-export async function createAlbum(values: AlbumValues) {
+export async function createAlbum(values: AlbumValues & { section: Section }) {
   const supabase = browserClient();
   const slug = slugify(values.title);
   let { error } = await supabase.from("albums").insert({ ...values, slug });
@@ -267,4 +281,27 @@ export async function deleteClaudeKey() {
     .select("is_only");
   check(error);
   checkRows(data, 1);
+}
+
+/** Zet iemand op de gastenlijst, of geeft een bestaande gast een nieuwe code. */
+export async function newGuestCode(name: string, id?: string) {
+  const { data, error } = await browserClient().rpc("new_guest_code", {
+    guest_name: name,
+    guest: id ?? null,
+  });
+  check(error);
+  return data as string;
+}
+
+export async function deleteGuest(id: string) {
+  const { data, error } = await browserClient().from("guests").delete().eq("id", id).select("id");
+  check(error);
+  checkRows(data, 1);
+}
+
+export async function saveProfile(profile: Profile) {
+  const { error } = await browserClient()
+    .from("profile")
+    .upsert({ is_only: true, ...profile });
+  check(error);
 }

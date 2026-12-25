@@ -5,12 +5,14 @@ import { useState } from "react";
 import { updateAlbum } from "@/lib/admin-api";
 import { fontStyle } from "@/lib/fonts";
 import { countLabel, photoUrl } from "@/lib/photo";
+import type { Section } from "@/lib/site";
 import type { Album } from "@/lib/types";
 import { AlbumEditor } from "./album-editor";
 import { SortableRows } from "./album-order";
+import { SectionTabs } from "./section-tabs";
 import { useAction } from "./use-action";
 
-export function AlbumManager({ albums: saved }: { albums: Album[] }) {
+export function AlbumManager({ section, albums: saved }: { section: Section; albums: Album[] }) {
   const [editing, setEditing] = useState<string | null>(null);
   // De nieuwe volgorde meteen tonen, tot de server hem bevestigt.
   const [draft, setDraft] = useState<{ base: Album[]; order: Album[] } | null>(null);
@@ -44,6 +46,7 @@ export function AlbumManager({ albums: saved }: { albums: Album[] }) {
           Nieuw album
         </button>
       </div>
+      <SectionTabs path="/admin/albums" current={section} />
       {error && (
         <p className="error" role="alert">
           {error}
@@ -51,7 +54,7 @@ export function AlbumManager({ albums: saved }: { albums: Album[] }) {
       )}
       <p className="lead">
         {albums.length === 0
-          ? "Maak je eerste album, bijvoorbeeld voor een stad of een personage."
+          ? "Maak je eerste album. Een handvol sterke foto’s is genoeg."
           : "Sleep de albums op volgorde. Zo staan ze ook op de site."}
       </p>
       <SortableRows items={albums} disabled={busy} onMove={move}>
@@ -67,7 +70,9 @@ export function AlbumManager({ albums: saved }: { albums: Album[] }) {
               <strong className="album-type" style={fontStyle(album.font)}>
                 {album.title}
               </strong>
-              <Link href={`/admin?album=${album.id}`}>{countLabel(album.photo_count)}</Link>
+              <Link href={`/admin?deel=${section}&album=${album.id}`}>
+                {countLabel(album.photo_count)}
+              </Link>
             </div>
             <label className="check">
               <input
@@ -119,7 +124,12 @@ export function AlbumManager({ albums: saved }: { albums: Album[] }) {
         )}
       </SortableRows>
       {(current || editing === "new") && (
-        <AlbumEditor key={editing} album={current} onClose={() => setEditing(null)} />
+        <AlbumEditor
+          key={editing}
+          section={section}
+          album={current}
+          onClose={() => setEditing(null)}
+        />
       )}
     </>
   );
