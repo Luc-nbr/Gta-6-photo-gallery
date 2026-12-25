@@ -87,9 +87,18 @@ export function createDeveloper(canvas: HTMLCanvasElement): Developer | null {
 
   const at = (name: string) => gl.getUniformLocation(program, name);
   const uniform = {
-    from: at("from"), to: at("to"), fromFit: at("fromFit"), toFit: at("toFit"),
-    mouse: at("mouse"), drag: at("drag"), origin: at("origin"), hasFrom: at("hasFrom"),
-    progress: at("progress"), aspect: at("aspect"), light: at("light"), paper: at("paper"),
+    from: at("from"),
+    to: at("to"),
+    fromFit: at("fromFit"),
+    toFit: at("toFit"),
+    mouse: at("mouse"),
+    drag: at("drag"),
+    origin: at("origin"),
+    hasFrom: at("hasFrom"),
+    progress: at("progress"),
+    aspect: at("aspect"),
+    light: at("light"),
+    paper: at("paper"),
   };
 
   let from: Loaded | null = null;
@@ -179,7 +188,9 @@ export function createDeveloper(canvas: HTMLCanvasElement): Developer | null {
       if (from) gl.deleteTexture(from.texture);
       from = to;
       to = loaded;
-      const [r, g, b] = (getComputedStyle(canvas).backgroundColor.match(/[\d.]+/g) ?? [0, 0, 0]).map(Number);
+      const [r, g, b] = (
+        getComputedStyle(canvas).backgroundColor.match(/[\d.]+/g) ?? [0, 0, 0]
+      ).map(Number);
       gl.uniform3f(uniform.paper, r / 255, g / 255, b / 255);
       gl.uniform2f(uniform.origin, origin[0], origin[1]);
       duration = from ? 2200 : 3000;

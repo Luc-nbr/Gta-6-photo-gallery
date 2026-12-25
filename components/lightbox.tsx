@@ -96,12 +96,22 @@ export function Lightbox({
       >
         <Loupe photo={photo} active={loupe} onToggle={() => setLoupe(!loupe)} />
         {hasPrevious && (
-          <button type="button" className="step previous" onClick={() => move(-1)} aria-label="Vorige foto">
+          <button
+            type="button"
+            className="step previous"
+            onClick={() => move(-1)}
+            aria-label="Vorige foto"
+          >
             <Chevron />
           </button>
         )}
         {hasNext && (
-          <button type="button" className="step next" onClick={() => move(1)} aria-label="Volgende foto">
+          <button
+            type="button"
+            className="step next"
+            onClick={() => move(1)}
+            aria-label="Volgende foto"
+          >
             <Chevron />
           </button>
         )}
@@ -118,7 +128,15 @@ export function Lightbox({
 
 function Chevron() {
   return (
-    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      width="28"
+      height="28"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      aria-hidden
+    >
       <path d="M9 4l8 8-8 8" />
     </svg>
   );

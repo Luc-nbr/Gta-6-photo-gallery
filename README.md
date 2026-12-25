@@ -2,8 +2,9 @@
 
 Next.js-site met Supabase voor database, inloggen en opslag van de foto's.
 
-- **Homepage**: foto van de dag, uitgelichte albums, favorieten en de nieuwste foto's
-- **Albums** en **Alle foto's**, met lightbox (pijltjestoetsen en vegen) en een deelbare pagina per foto
+- **Homepage**: een fototafel met de foto van de dag en losse afdrukken om mee te gooien, uitgelichte albums als
+  stapeltjes, favorieten in een diacarrousel en de nieuwste foto's
+- **Albums** en **Alle foto's**, met lightbox (pijltjestoetsen en vegen) en een deelbare pagina per foto die je kunt omdraaien
 - **Licht en donker thema** (wit met goud, zwart met goud); volgt je systeem tot je zelf kiest
 - **Beheer** op `/admin`: meerdere foto's tegelijk uploaden, bewerken, verplaatsen en verwijderen, albums
   maken, uitlichten en ordenen, en de foto van de dag inplannen
@@ -48,5 +49,5 @@ Importeer de repository in Vercel en vul dezelfde twee omgevingsvariabelen in. V
 - **Foto van de dag**: plan hem in door een foto in het beheer te openen en een datum te kiezen. Zonder planning
   loopt de site elke dag een foto verder. De dag wisselt om middernacht Nederlandse tijd.
 - **Naam en teksten** van de site staan in `lib/site.ts`, de kleuren bovenaan `app/globals.css`.
-- **Beweging**: de hero ontwikkelt foto's met WebGL (`lib/develop-gl.ts`). Wie in het systeem "minder beweging"
+- **Beweging**: de foto van de dag ontwikkelt zich met WebGL (`lib/develop-gl.ts`). Wie in het systeem "minder beweging"
   aan heeft staan, krijgt een rustige versie zonder animaties.

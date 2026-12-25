@@ -1,7 +1,7 @@
 /*
- * Zwart met goud, of wit met goud. Goud is hier materiaal: massief goud voor de
- * vlakken, verguldsel (.gilt) voor de lijsten. Het verguldsel vangt licht op de
- * plek van de muis (--mx/--my, zie components/pointer-light.tsx).
+ * Zwart met goud, of wit met goud. De site is een bureau: losse afdrukken
+ * (.paper), stroken labeltape (.tape) en lakzegels (.seal). Alles ligt een
+ * beetje scheef en veert terug als je het aanraakt.
  */
 :root {
   color-scheme: light dark;
@@ -16,8 +16,11 @@
   --gold-text: light-dark(#7a5914, #dfbc6b);
   --gold-deep: light-dark(#a57d2c, #7d602a);
   --on-gold: #14110b;
+  --title: light-dark(#14110b, #d2a950);
+  --paper: light-dark(#ffffff, #f4eee0);
+  --spring: linear(0, 0.35 12%, 0.86 26%, 1.09 38%, 1.06 48%, 0.985 64%, 1.004 82%, 1);
   --danger: light-dark(#a3200d, #ff9c86);
-  --display: "Ysabeau Variable", "Gill Sans", "Optima", sans-serif;
+  --display: "Shrikhand", "Cooper Black", Georgia, serif;
   --body: "Ysabeau Office Variable", "Gill Sans", "Optima", sans-serif;
   --gutter: clamp(16px, 3.4vw, 56px);
   --out: cubic-bezier(0.16, 0.8, 0.24, 1);
@@ -63,17 +66,17 @@ img {
 h1,
 h2 {
   margin: 0;
+  color: var(--title);
   font-family: var(--display);
-  font-weight: 200;
-  line-height: 1;
-  letter-spacing: -0.025em;
+  font-weight: 400;
+  line-height: 0.98;
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(3rem, 8vw, 7rem);
+  font-size: clamp(3.2rem, 10vw, 9rem);
 }
 h2 {
-  font-size: clamp(2.3rem, 4.6vw, 4rem);
+  font-size: clamp(2.6rem, 6.4vw, 6rem);
 }
 
 a {
@@ -118,24 +121,157 @@ ul {
   overflow: hidden;
 }
 
-/* Een vergulde lijst: passe-partout, dan een gouden rand met een lichtvlek. */
-.gilt {
-  border: 2px solid var(--gold-deep);
-  background: var(--bg);
-  padding: var(--mat, 0px);
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-@media (hover: hover) and (pointer: fine) {
-  .gilt {
-    border-color: transparent;
-    background:
-      linear-gradient(var(--bg), var(--bg)) padding-box,
-      radial-gradient(
-          circle 460px at var(--mx, 30vw) var(--my, 10vh),
-          light-dark(#e9c468, #ffe9b4),
-          var(--gold) 38%,
-          var(--gold-deep)
-        )
-        fixed border-box;
+
+/* ---------------------------------------------------- bouwstenen: het bureau */
+
+/* Een afdruk op fotopapier. */
+.paper {
+  display: block;
+  padding: var(--rim, 10px);
+  background: var(--paper);
+  color: #14110b;
+  box-shadow:
+    0 0 0 1px rgb(80 55 10 / 0.14),
+    0 2px 3px rgb(20 14 0 / 0.2),
+    0 14px 30px -8px rgb(20 14 0 / 0.4);
+}
+
+/* Een strook goudkleurig labeltape. */
+.tape {
+  display: inline-block;
+  min-height: 44px;
+  padding: 9px 18px;
+  border: 0;
+  background: var(--gold);
+  color: var(--on-gold);
+  font: 650 1.05rem/1.5 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+  rotate: -1.6deg;
+  /* Afgescheurde uiteinden. */
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - 5px) 17%,
+    100% 34%,
+    calc(100% - 5px) 50%,
+    100% 67%,
+    calc(100% - 5px) 84%,
+    100% 100%,
+    0 100%,
+    5px 84%,
+    0 67%,
+    5px 50%,
+    0 34%,
+    5px 17%
+  );
+  transition:
+    rotate 0.6s var(--spring),
+    scale 0.6s var(--spring),
+    background-color 0.2s;
+}
+.tape:nth-child(even) {
+  rotate: 1.4deg;
+}
+.tape:hover {
+  rotate: 2.4deg;
+  scale: 1.07;
+  background: var(--gold-bright);
+}
+.tape:active {
+  scale: 0.96;
+}
+/* clip-path knipt een gewone outline weg, dus de focus zit aan de binnenkant. */
+.tape:focus-visible {
+  outline: 2px solid var(--on-gold);
+  outline-offset: -7px;
+}
+
+/* Een rond lakzegel met kartelrand. */
+.seal {
+  position: absolute;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  width: var(--seal, 84px);
+  height: var(--seal, 84px);
+  background: var(--gold);
+  color: var(--on-gold);
+  font: 400 calc(var(--seal, 84px) * 0.22) / 1 var(--display);
+  text-align: center;
+  rotate: 11deg;
+  clip-path: polygon(
+    100% 50%,
+    94.3% 57.8%,
+    97% 67.1%,
+    89% 72.5%,
+    88.3% 82.1%,
+    78.9% 84.5%,
+    75% 93.3%,
+    65.4% 92.3%,
+    58.7% 99.2%,
+    50% 95%,
+    41.3% 99.2%,
+    34.6% 92.3%,
+    25% 93.3%,
+    21.1% 84.5%,
+    11.7% 82.1%,
+    11% 72.5%,
+    3% 67.1%,
+    5.7% 57.8%,
+    0% 50%,
+    5.7% 42.2%,
+    3% 32.9%,
+    11% 27.5%,
+    11.7% 17.9%,
+    21.1% 15.5%,
+    25% 6.7%,
+    34.6% 7.7%,
+    41.3% 0.8%,
+    50% 5%,
+    58.7% 0.8%,
+    65.4% 7.7%,
+    75% 6.7%,
+    78.9% 15.5%,
+    88.3% 17.9%,
+    89% 27.5%,
+    97% 32.9%,
+    94.3% 42.2%
+  );
+  transition: rotate 0.9s var(--spring);
+}
+a:hover > * > .seal,
+.album-print:hover .seal {
+  rotate: -14deg;
+}
+
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.word:not(:last-child) {
+  margin-right: 0.24em;
+}
+.word > span {
+  display: inline-block;
+}
+.hop {
+  animation: hop 0.75s var(--out);
+}
+@keyframes hop {
+  30% {
+    transform: translateY(-0.2em) rotate(-7deg);
+  }
+  62% {
+    transform: translateY(0.05em) rotate(3deg);
   }
 }
 
@@ -176,34 +312,32 @@ ul {
   padding-block: 8px;
 }
 .brand {
-  font: 300 2rem/1.2 var(--display);
-  letter-spacing: -0.02em;
+  color: var(--title);
+  font: 400 2.1rem/1.2 var(--display);
   text-decoration: none;
 }
 .site-header nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 28px;
+  gap: 0 18px;
 }
-.site-header nav a {
+.site-header nav a:not(.tape) {
   padding-block: 9px;
-  text-decoration: none;
-  background: linear-gradient(var(--gold), var(--gold)) no-repeat 0 calc(100% - 8px) / 0 1px;
-  transition: background-size 0.45s var(--out);
-}
-.site-header nav a:hover {
-  background-size: 100% 1px;
 }
 @media (max-width: 480px) {
   .site-header {
     gap: 0 12px;
   }
   .brand {
-    font-size: 1.7rem;
+    font-size: 1.45rem;
   }
   .site-header nav {
-    gap: 0 16px;
+    gap: 0 6px;
+  }
+  .site-header .tape {
+    padding-inline: 10px;
+    font-size: 1rem;
   }
 }
 .site-footer {
@@ -263,366 +397,421 @@ ul {
   }
 }
 
-/* ------------------------------------------------------------------- hero */
+/* -------------------------------------------------------------- fototafel */
 
-.hero {
-  display: grid;
-  grid-template-rows: minmax(260px, 1fr) auto;
-  height: calc(100svh - 72px);
-  min-height: 560px;
-  padding-inline: var(--gutter);
-}
-.hero-print {
-  --mat: clamp(6px, 0.9vw, 14px);
-  display: block;
-  min-height: 0;
-}
-.hero-label {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px 48px;
-  padding-block: clamp(14px, 1.8vw, 26px) clamp(18px, 2vw, 30px);
-}
-.hero h1 {
-  min-width: 0;
-  font-size: clamp(2.7rem, 7vw, 6.6rem);
-}
-.hero-kind {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--gold-text);
-  font: 500 1.2rem/1.4 var(--body);
-  letter-spacing: 0;
-}
-.hero-title {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.14em;
-  margin-bottom: -0.1em;
-}
-.hero-title > span {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  padding-bottom: 0.08em;
-  animation: rise 1s 0.15s var(--out) backwards;
-}
-@keyframes rise {
-  from {
-    transform: translateY(105%);
-  }
-}
-.strip {
-  display: flex;
-  flex: none;
-  gap: 8px;
-}
-.strip button {
+.table {
   position: relative;
-  width: clamp(48px, 6vw, 96px);
-  aspect-ratio: 3 / 2;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--gold-text);
-  cursor: pointer;
+  height: calc(100svh - 72px);
+  min-height: 600px;
+  max-height: calc(60vw + 420px);
+  overflow: hidden;
+  user-select: none;
 }
-.strip img {
+.table h1 {
+  position: absolute;
+  top: 5%;
+  left: var(--gutter);
+  width: min-content;
+  font-size: min(15.5vw, 24svh);
+  line-height: 0.86;
+}
+.table .word {
+  display: block;
+  margin: 0;
+}
+.table-print {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  width: var(--width);
+  z-index: 1;
+  text-decoration: none;
+  cursor: grab;
+  touch-action: pan-y;
+  transform: translate(-50%, -50%) translate(var(--x, 0px), var(--y, 0px))
+    rotate(calc(var(--rest) + var(--turn, 0deg)));
+}
+.table-print[data-held] {
+  cursor: grabbing;
+}
+.table-print .paper {
+  position: relative;
+  transition:
+    scale 0.45s var(--spring),
+    box-shadow 0.3s;
+}
+.table-print:hover .paper {
+  scale: 1.035;
+}
+/* Opgetild: groter en met een diepere schaduw. */
+.table-print[data-held] .paper {
+  scale: 1.08;
+  box-shadow:
+    0 0 0 1px rgb(80 55 10 / 0.14),
+    0 34px 60px -12px rgb(20 14 0 / 0.6);
+}
+.table-image {
+  display: block;
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+}
+.table-image > img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.55;
-  transition: opacity 0.3s;
 }
-.strip button:hover img,
-.strip [aria-current="true"] img {
-  opacity: 1;
+.table-image .stage,
+.table-image canvas {
+  background-color: var(--paper);
 }
-.strip-time {
+.table-print[data-slot="0"] {
+  --left: 66%;
+  --top: 50%;
+  --width: min(54vw, calc(66svh * var(--ratio)));
+  --rim: clamp(9px, 1vw, 16px);
+  z-index: 2;
+}
+.paper-title {
+  display: block;
+  padding: 0.5em 0.2em 0.1em;
+  font-size: clamp(1.1rem, 1.7vw, 1.6rem);
+  font-weight: 550;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.table-print .seal {
+  --seal: clamp(84px, 9vw, 138px);
+  top: calc(var(--seal) * -0.32);
+  right: calc(var(--seal) * -0.24);
+}
+/* Portretfoto's zijn smaller, zodat elke afdruk ongeveer even groot oogt. */
+.table-print {
+  --width: calc(clamp(110px, 15vw, 250px) * min(1, var(--ratio)));
+}
+.table-print[data-slot="1"] {
+  --left: 4%;
+  --top: 99%;
+}
+.table-print[data-slot="2"] {
+  --left: 94%;
+  --top: 14%;
+}
+.table-print[data-slot="3"] {
+  --left: 41%;
+  --top: 86%;
+}
+.table-print[data-slot="4"] {
+  --left: 95%;
+  --top: 82%;
+}
+.table-print[data-slot="5"] {
+  --left: 40%;
+  --top: 9%;
+}
+.table-print[data-slot="6"] {
+  --left: 52%;
+  --top: 101%;
+}
+.table-print[data-slot="7"] {
+  --left: 67%;
+  --top: 97%;
+}
+.table .shuffle {
   position: absolute;
-  inset: auto 0 -7px;
-  height: 3px;
-  background: var(--gold);
-  transform-origin: left;
-  animation: fill 9s linear both;
-}
-@keyframes fill {
-  from {
-    transform: scaleX(0);
-  }
-}
-.strip .strip-play {
-  display: grid;
-  place-items: center;
-  width: 44px;
+  right: var(--gutter);
+  bottom: 22px;
+  z-index: 999;
 }
 @media (max-width: 760px) {
-  .hero-label {
-    flex-direction: column;
-    align-items: stretch;
+  .table h1 {
+    top: 2%;
+    font-size: min(24vw, 15svh);
   }
-  .strip button {
-    flex: 1;
-    width: auto;
+  .table-print {
+    --width: calc(34vw * min(1, var(--ratio)));
   }
-  .strip .strip-play {
-    flex: none;
-    width: 44px;
+  .table-print[data-slot="0"] {
+    --left: 50%;
+    --top: 60%;
+    --width: min(80vw, calc(44svh * var(--ratio)));
+  }
+  .table-print[data-slot="1"] {
+    --left: 14%;
+    --top: 86%;
+  }
+  .table-print[data-slot="2"] {
+    --left: 88%;
+    --top: 30%;
+  }
+  .table-print[data-slot="3"] {
+    --left: 48%;
+    --top: 93%;
+  }
+  .table-print[data-slot="4"] {
+    --left: 92%;
+    --top: 80%;
+  }
+  .table-print:is([data-slot="5"], [data-slot="6"], [data-slot="7"]) {
+    display: none;
+  }
+}
+/* De foto's worden een voor een op tafel gegooid. */
+@media (prefers-reduced-motion: no-preference) {
+  .table-print .paper {
+    animation: deal 0.9s calc(var(--deal) * 90ms) var(--out) backwards;
+  }
+}
+@keyframes deal {
+  from {
+    transform: translate(40vw, 110svh) rotate(70deg);
   }
 }
 
 /* ---------------------------------------------------------------- secties */
 
 .section {
-  padding-top: clamp(64px, 9vw, 144px);
+  padding-top: clamp(72px, 10vw, 160px);
 }
 .section-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 24px;
-  margin-bottom: clamp(22px, 3vw, 44px);
+  align-items: center;
+  gap: 16px clamp(20px, 3vw, 48px);
+  margin-bottom: clamp(28px, 4vw, 64px);
 }
 .page {
   padding-top: clamp(20px, 3.4vw, 56px);
 }
 .page > h1,
 .page > .lead {
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 .lead {
   margin: 0;
-  max-width: 56ch;
-  font-size: 1.3rem;
-  line-height: 1.45;
+  max-width: 52ch;
+  font-size: 1.35rem;
+  line-height: 1.4;
   color: var(--soft);
   overflow-wrap: anywhere;
 }
-.page > .grid,
-.page > .album-grid {
-  margin-top: clamp(24px, 3.5vw, 48px);
-}
 
-/* ----------------------------------------------------------------- albums */
+/* --------------------------------------------------------- albumstapeltjes */
 
-.featured-albums {
-  padding-top: clamp(56px, 7vw, 112px);
+.piles {
+  display: grid;
+  gap: clamp(56px, 8vw, 120px) clamp(24px, 6vw, 110px);
+  padding-top: 24px;
 }
-.album-card {
-  display: flex;
-  flex-direction: column;
+@media (min-width: 700px) {
+  .piles {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  /* Nooit twee stapels op dezelfde hoogte. */
+  .piles li:nth-child(4n + 1) {
+    grid-column: 1 / span 6;
+  }
+  .piles li:nth-child(4n + 2) {
+    grid-column: 8 / span 5;
+    margin-top: clamp(40px, 9vw, 150px);
+  }
+  .piles li:nth-child(4n + 3) {
+    grid-column: 2 / span 5;
+  }
+  .piles li:nth-child(4n + 4) {
+    grid-column: 7 / span 6;
+    margin-top: clamp(24px, 6vw, 110px);
+  }
+}
+.piles li {
   min-width: 0;
+}
+.pile {
+  --fan: 0.3;
+  display: block;
   text-decoration: none;
 }
-.album-cover {
-  --mat: clamp(6px, 0.7vw, 11px);
-  display: block;
-  flex: 1;
-  aspect-ratio: 16 / 10;
-}
-.album-images {
+.pile-photos {
   position: relative;
-  display: block;
-  height: 100%;
-  overflow: hidden;
+  display: grid;
+  margin-bottom: clamp(18px, 2vw, 32px);
 }
-.album-cover img {
-  position: absolute;
-  inset: 0;
+.pile-photos .paper {
+  --rim: clamp(7px, 0.8vw, 12px);
+  grid-area: 1 / 1;
+  --side: max(var(--place), var(--place) * -1);
+  transform-origin: 50% 100%;
+  transform: translate(calc(var(--place) * var(--fan) * 13%), calc(var(--side) * var(--fan) * -9%))
+    rotate(
+      calc(
+        var(--rest) + var(--place) * var(--fan) * 6deg + var(--lean, 0) * var(--place) *
+          var(--place) * 3deg
+      )
+    );
+  transition: transform 0.75s var(--spring);
+}
+.pile-photos img {
   width: 100%;
-  height: 100%;
+  aspect-ratio: 3 / 2;
   object-fit: cover;
 }
-.album-cover .preview {
-  visibility: hidden;
+.pile:is(:hover, :focus-visible) {
+  --fan: 1.15;
 }
-.album-cover .preview[data-on] {
-  visibility: visible;
+.pile .seal {
+  --seal: clamp(64px, 7vw, 104px);
+  right: -10px;
+  bottom: -14px;
+  font-size: calc(var(--seal) * 0.4);
 }
-.preview-ticks {
+.pile-title {
+  display: block;
+  color: var(--title);
+  font: 400 clamp(2.2rem, 4.4vw, 4.2rem) / 1 var(--display);
+  overflow-wrap: anywhere;
+}
+.pile-text {
+  display: block;
+  max-width: 40ch;
+  padding-top: 8px;
+  color: var(--soft);
+  font-size: 1.15rem;
+}
+
+/* ----------------------------------------------------------- diacarrousel */
+
+.favourites {
+  margin-top: clamp(88px, 12vw, 190px);
+  padding-block: clamp(40px, 5vw, 80px) 28px;
+  overflow: hidden;
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.favourites h2 {
+  color: var(--on-gold);
+  text-align: center;
+}
+.favourites :focus-visible {
+  outline-color: var(--on-gold);
+}
+.wheel {
+  --card: clamp(230px, 40vw, 600px);
+  position: relative;
+  height: calc(var(--card) * 0.76 + 90px);
+  margin-top: clamp(24px, 3vw, 48px);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.wheel[data-held],
+.wheel[data-held] a {
+  cursor: grabbing;
+}
+/* De zwarte lade met gleuven waar de dia's in staan. */
+.tray {
   position: absolute;
-  inset: auto 12px 12px;
+  top: calc(var(--card) * 0.5);
+  left: 50%;
+  width: calc(var(--radius, 1500px) * 2 - var(--card) * 0.34);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#14110b 0 1.3deg, #40331a 1.3deg 1.7deg);
+  transform: translateX(-50%) rotate(calc(var(--position) * var(--step) * -1));
+}
+.tray::after {
+  content: "";
+  position: absolute;
+  inset: 46px;
+  border-radius: 50%;
+  background: #14110b;
+}
+.wheel li {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card);
+  transform-origin: 50% var(--radius, 1500px);
+  transform: translateX(-50%) rotate(calc((var(--index) - var(--position)) * var(--step)));
+}
+.wheel .paper {
+  --rim: clamp(8px, 1vw, 15px);
+  cursor: inherit;
+}
+.wheel img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+.wheel-controls {
+  position: relative;
   display: flex;
-  gap: 4px;
-  opacity: 0;
-  transition: opacity 0.2s;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: -64px;
+  padding-inline: 16px;
+  color: #f4eee0;
 }
-.preview-ticks i {
-  flex: 1;
-  height: 2px;
-  background: rgb(255 255 255 / 0.55);
-}
-.preview-ticks i[data-on] {
-  background: #ecca7c;
-}
-@media (hover: hover) {
-  .album-card:hover .preview-ticks {
-    opacity: 1;
-  }
-}
-.album-label {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  padding-top: 12px;
-}
-.album-title {
-  min-width: 0;
-  font: 300 clamp(1.5rem, 2vw, 1.9rem) / 1.15 var(--display);
-  letter-spacing: -0.01em;
+.wheel-controls p {
+  min-width: min(46vw, 300px);
+  margin: 0;
+  font-size: 1.25rem;
+  text-align: center;
   overflow-wrap: anywhere;
 }
-.album-count {
-  flex: none;
-  color: var(--soft);
-}
-.album-grid,
-.album-stage {
+.wheel-controls button {
   display: grid;
-  gap: clamp(28px, 3vw, 52px) clamp(16px, 2.2vw, 40px);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--on-gold);
+  cursor: pointer;
+  transition: scale 0.5s var(--spring);
 }
-/* Het eerste album krijgt het grote podium, de volgende twee staan ernaast. */
-@media (min-width: 800px) {
-  .album-stage {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .album-stage > * {
-    grid-column: span 2;
-  }
-  .album-stage > :first-child {
-    grid-column: span 4;
-    grid-row: span 2;
-  }
-  .album-stage > :first-child .album-cover {
-    aspect-ratio: auto;
-  }
-  .album-stage > :first-child .album-title,
-  .album-stage[data-count="2"] .album-title {
-    font-size: clamp(2rem, 3.4vw, 3.2rem);
-    font-weight: 200;
-  }
-  .album-stage[data-count="1"] > * {
-    grid-column: 1 / -1;
-  }
-  .album-stage[data-count="1"] > * .album-cover {
-    aspect-ratio: 21 / 9;
-  }
-  .album-stage[data-count="2"] > * {
-    grid-column: span 3;
-    grid-row: auto;
-  }
-  .album-stage[data-count="2"] > * .album-cover {
-    aspect-ratio: 16 / 10;
-  }
+.wheel-controls button:hover:enabled {
+  scale: 1.14;
+}
+.wheel-controls button:first-child svg {
+  rotate: 180deg;
+}
+.wheel-controls :focus-visible {
+  outline-color: #f4eee0;
 }
 
-/* De albumpagina is met een muis een inhoudsopgave, op een telefoon gewone kaarten. */
-.album-index {
-  display: none;
-}
-@media (min-width: 900px) and (hover: hover) {
-  .album-index {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(32px, 5vw, 96px);
-    align-items: start;
-    margin-top: clamp(16px, 2vw, 32px);
-  }
-  .album-index + .album-grid {
-    display: none;
-  }
-}
-.album-index li {
-  border-bottom: 1px solid var(--line);
-}
-.album-index a {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 24px;
-  padding-block: clamp(12px, 1.3vw, 22px);
-  text-decoration: none;
-}
-.index-title {
-  min-width: 0;
-  font: 200 clamp(2rem, 3.6vw, 3.6rem) / 1.05 var(--display);
-  letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
-  transition:
-    transform 0.6s var(--out),
-    font-weight 0.4s;
-}
-.index-count {
-  flex: none;
-  color: var(--soft);
-}
-.album-index [data-active] .index-title {
-  color: var(--gold-text);
-  font-weight: 400;
-  transform: translateX(14px);
-}
-.index-print {
-  --mat: clamp(6px, 0.9vw, 14px);
-  position: sticky;
-  top: 24px;
-  height: min(calc(100svh - 290px), 48vw);
-  min-height: 320px;
-}
+/* -------------------------------------------------- rommelig of netjes */
 
-.album-hero {
+.spread {
   display: grid;
-  gap: 24px clamp(32px, 5vw, 96px);
-  align-items: end;
-  margin-bottom: clamp(32px, 5vw, 80px);
+  gap: clamp(28px, 3vw, 48px);
 }
-.album-intro {
-  display: grid;
-  gap: 16px;
-  min-width: 0;
-  padding-block: 12px;
-}
-.album-intro a {
+.spread > .tape {
   justify-self: start;
 }
-.album-intro h1 {
-  font-size: clamp(3rem, 7vw, 6.4rem);
-  overflow-wrap: anywhere;
-}
-.album-intro p {
-  margin: 0;
-}
-.album-print {
-  --mat: clamp(6px, 0.9vw, 14px);
-  height: clamp(240px, 60vw, 420px);
-}
-@media (min-width: 900px) {
-  .album-hero {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
-  }
-  .album-print {
-    height: min(70svh, 46vw);
-  }
-}
-
-/* -------------------------------------------------------------- fotoraster */
-
 .grid {
-  --row: clamp(170px, 21vw, 360px);
+  --row: clamp(160px, 19vw, 320px);
+  --rim: clamp(6px, 0.7vw, 11px);
   display: flex;
   flex-wrap: wrap;
-  gap: clamp(8px, 0.9vw, 16px);
+  gap: clamp(14px, 1.6vw, 28px);
 }
 .grid li {
   flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
   min-width: 0;
   max-width: 100%;
+  transform: translate(var(--dx), var(--dy)) rotate(var(--rest));
+  transition: transform 0.8s var(--wait) var(--spring);
+}
+.grid[data-tidy] li {
+  transform: none;
+}
+.grid:not([data-tidy]) li:is(:hover, :focus-within) {
+  z-index: 2;
+  transform: translate(var(--dx), var(--dy)) scale(1.05);
+  transition-delay: 0s;
 }
 /* Houdt de laatste rij op normale hoogte. */
 .grid::after {
@@ -631,8 +820,7 @@ ul {
 }
 .grid a {
   position: relative;
-  display: block;
-  overflow: hidden;
+  text-decoration: none;
 }
 .print {
   display: block;
@@ -644,17 +832,22 @@ ul {
 }
 .grid .print-label {
   position: absolute;
-  inset: auto 0 0;
-  padding: 48px 18px 14px;
-  background: linear-gradient(transparent, rgb(11 10 8 / 0.8));
-  color: #fff;
-  opacity: 0;
-  transition: opacity 0.25s;
+  bottom: calc(var(--rim) + 12px);
+  left: -8px;
+  max-width: calc(100% - 8px);
+  padding: 5px 14px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-weight: 600;
+  rotate: -2.5deg;
+  scale: 0;
+  transform-origin: left;
+  transition: scale 0.45s var(--spring);
   pointer-events: none;
 }
 .grid a:hover .print-label,
 .grid a:focus-visible .print-label {
-  opacity: 1;
+  scale: 1;
 }
 @media (max-width: 640px) {
   .grid::after {
@@ -662,93 +855,59 @@ ul {
   }
 }
 
-/* Foto's schuiven tijdens het scrollen iets binnen hun kader. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .grid img,
-    .album-images > img:first-child {
-      animation: drift linear both;
-      animation-timeline: view();
-    }
-  }
-}
-@keyframes drift {
-  from {
-    transform: scale(1.1) translateY(-3%);
-  }
-  to {
-    transform: scale(1.1) translateY(3%);
-  }
-}
-
-/* Een wand met ingelijste afdrukken en een kaartje eronder. */
-.wall-section {
-  overflow: hidden;
-  max-width: none;
-  margin-top: clamp(64px, 9vw, 144px);
-  padding-block: clamp(48px, 6vw, 96px) clamp(28px, 3vw, 48px);
-  background: var(--gold);
-  color: var(--on-gold);
-}
-.wall-section :focus-visible {
-  outline-color: var(--on-gold);
-}
-.wall {
-  --height: clamp(220px, 34vw, 520px);
-  display: flex;
-  gap: clamp(24px, 3.4vw, 64px);
-  margin-inline: calc(var(--gutter) * -1);
-  padding: 4px var(--gutter) 28px;
-  overflow-x: auto;
-  scrollbar-color: var(--on-gold) transparent;
-  scrollbar-width: thin;
-}
-@media (hover: hover) {
-  .wall {
-    cursor: grab;
-    user-select: none;
-  }
-  .wall[data-dragging],
-  .wall[data-dragging] a {
-    cursor: grabbing;
-  }
-}
-.wall li {
-  flex: none;
-  width: min(82vw, calc(var(--ratio) * var(--height)));
-}
-.wall a {
-  display: block;
-  text-decoration: none;
-}
-.wall .print {
-  border: 0;
-  background: var(--bg);
-  --mat: clamp(10px, 1.6vw, 28px);
-}
-.wall img {
-  width: 100%;
-  height: auto;
-}
-.wall .print-label {
-  display: block;
-  padding-top: 14px;
-  font-size: 1.2rem;
-  line-height: 1.3;
-}
-.wall small {
-  display: block;
-  font-size: 1.05rem;
-}
-
 .pager {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-top: 40px;
+  margin-top: 64px;
 }
 .pager a {
   padding-block: 10px;
+}
+
+/* -------------------------------------------------------------- albumpagina */
+
+.album-hero {
+  position: relative;
+  padding-block: 16px clamp(48px, 6vw, 96px);
+}
+.album-print {
+  --rim: clamp(9px, 1vw, 16px);
+  position: relative;
+  width: min(78%, calc(68svh * 1.6));
+  margin-left: auto;
+  aspect-ratio: 16 / 10;
+  rotate: 2.2deg;
+}
+.album-print .stage,
+.album-print canvas {
+  background-color: var(--paper);
+}
+.album-print .seal {
+  --seal: clamp(76px, 9vw, 138px);
+  top: calc(var(--seal) * -0.12);
+  right: calc(var(--seal) * -0.1);
+  font-size: calc(var(--seal) * 0.4);
+}
+/* De titel ligt half over de foto; een rand in papierkleur houdt hem leesbaar. */
+.album-hero h1 {
+  position: relative;
+  max-width: 100%;
+  margin-top: -0.62em;
+  font-size: clamp(3.4rem, 13vw, 12.5rem);
+  line-height: 0.88;
+  overflow-wrap: anywhere;
+  paint-order: stroke;
+  -webkit-text-stroke: 0.09em var(--bg);
+}
+.album-hero .lead {
+  margin-top: 24px;
+}
+@media (max-width: 760px) {
+  .album-print {
+    width: 94%;
+  }
 }
 
 /* ------------------------------------------------------- scherpstelkader */
@@ -897,7 +1056,6 @@ ul {
 }
 .lightbox-text h2 {
   font-size: 2rem;
-  font-weight: 300;
 }
 .lightbox-text p {
   margin: 4px 0 0;
@@ -922,12 +1080,17 @@ ul {
     inset 0 0 26px rgb(0 0 0 / 0.45),
     0 18px 40px rgb(0 0 0 / 0.45);
   background-origin: border-box;
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 0.15s;
 }
-.loupe[data-on] {
-  opacity: 1;
+@media (prefers-reduced-motion: no-preference) {
+  .loupe {
+    animation: pick-up 0.45s var(--spring);
+  }
+}
+@keyframes pick-up {
+  from {
+    scale: 0;
+  }
 }
 .loupe-button {
   display: none;
@@ -946,55 +1109,77 @@ ul {
 
 /* -------------------------------------------------------------- fotopagina */
 
-.photo-frame {
+.photo-page {
   display: grid;
-  place-items: center;
-  padding-inline: var(--gutter);
+  gap: clamp(28px, 4vw, 64px);
+  padding-top: clamp(12px, 1.6vw, 28px);
 }
-.photo-frame .loupe-image {
-  width: auto;
+.viewer {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  perspective: 2200px;
+}
+.flip {
+  position: relative;
+  width: min(100%, calc(74svh * var(--ratio)));
+  transform-style: preserve-3d;
+  transition: transform 1s var(--out);
+}
+.flip[data-flipped] {
+  transform: rotateY(180deg);
+}
+.flip .paper {
+  --rim: clamp(9px, 1vw, 18px);
+  backface-visibility: hidden;
+}
+.flip .loupe-image {
+  width: 100%;
   height: auto;
-  max-height: 74svh;
 }
-.photo-frame .loupe-button {
-  justify-self: end;
+.flip .back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  overflow: auto;
+  transform: rotateY(180deg);
 }
-.photo-info {
+.back dl {
+  width: min(100%, 620px);
+  margin: 0 auto;
+  padding: 0 16px;
+}
+.back dl div {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 32px 80px;
-  padding-top: clamp(20px, 2vw, 36px);
+  align-items: baseline;
+  gap: 8px 24px;
+  padding-block: clamp(3px, 1.1vw, 14px);
+  border-bottom: 1px solid #cdbb90;
 }
-.photo-info h1 {
-  font-size: clamp(2.7rem, 6vw, 5.4rem);
+.back dt {
+  color: #5f584a;
 }
-.photo-info > div {
-  flex: 1 1 340px;
+.back dd {
+  margin: 0;
   min-width: 0;
+  font: 400 clamp(1.05rem, 2.4vw, 1.9rem) / 1.15 var(--display);
+  text-align: right;
   overflow-wrap: anywhere;
 }
-.photo-info .lead {
-  margin-top: 14px;
-  white-space: pre-line;
-}
-.photo-info dl {
-  flex: 0 1 400px;
-  margin: 0;
-}
-.photo-info dl div {
+.viewer-actions {
   display: flex;
-  justify-content: space-between;
-  gap: 24px;
-  padding-block: 11px;
-  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
 }
-.photo-info dt {
-  color: var(--soft);
+.photo-text h1 {
+  overflow-wrap: anywhere;
 }
-.photo-info dd {
-  margin: 0;
-  text-align: right;
+.photo-text .lead {
+  margin-top: 16px;
+  white-space: pre-line;
 }
 
 /* ------------------------------------------------- meldingen en formulieren */
@@ -1009,7 +1194,7 @@ ul {
 .notice h1,
 .login h1,
 .page:has(.uploader, .rows, .admin-head, .daily-now) h1 {
-  font-size: clamp(2.6rem, 5vw, 4rem);
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
 }
 .notice p {
   margin: 0;
@@ -1197,7 +1382,7 @@ textarea {
   color: var(--ink);
 }
 .dropzone .dropzone-title {
-  font: 250 clamp(1.7rem, 3vw, 2.5rem) / 1.1 var(--display);
+  font: 400 clamp(1.7rem, 3vw, 2.5rem) / 1.1 var(--display);
 }
 .upload-options {
   display: grid;
@@ -1373,8 +1558,7 @@ progress::-moz-progress-bar {
   *::before {
     transition: none !important;
   }
-  .hero-title > span,
-  .strip-time {
+  .hop {
     animation: none;
   }
 }

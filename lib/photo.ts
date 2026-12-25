@@ -22,8 +22,8 @@ export function photoAlt(photo: Photo) {
 }
 
 export function photoFiles(photo: Photo) {
-  return [photo.thumb_path, photo.large_path, photo.original_path].filter(
-    (path): path is string => Boolean(path),
+  return [photo.thumb_path, photo.large_path, photo.original_path].filter((path): path is string =>
+    Boolean(path),
   );
 }
 

@@ -1,12 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import {
-  deletePhotos,
-  planDailyPhoto,
-  updateAlbum,
-  updatePhotos,
-} from "@/lib/admin-api";
+import { deletePhotos, planDailyPhoto, updateAlbum, updatePhotos } from "@/lib/admin-api";
 import { countLabel, photoAlt, photoUrl } from "@/lib/photo";
 import type { Album, Photo } from "@/lib/types";
 import { Modal } from "./modal";
@@ -196,7 +191,12 @@ function PhotoEditor({
           </label>
           <label>
             Locatie
-            <input name="location" defaultValue={photo.location} maxLength={120} placeholder="Vice City" />
+            <input
+              name="location"
+              defaultValue={photo.location}
+              maxLength={120}
+              placeholder="Vice City"
+            />
           </label>
           <label>
             Bijschrift

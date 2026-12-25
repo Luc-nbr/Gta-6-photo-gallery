@@ -2,11 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
-/**
- * Twee dingen volgen de muis: het licht op alle vergulde randen, en een
- * autofocuskader dat naar de foto onder de muis springt en scherpstelt.
- */
-export function PointerLight() {
+/** Een autofocuskader dat naar de foto onder de muis springt en scherpstelt. */
+export function FocusFrame() {
   const frame = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -18,7 +15,6 @@ export function PointerLight() {
     )
       return;
 
-    const pointer = { x: 0, y: 0 };
     const box = { x: 0, y: 0, w: 0, h: 0 };
     let subject: Element | null = null;
     let visible = false;
@@ -28,8 +24,6 @@ export function PointerLight() {
     function tick(now: number) {
       raf = 0;
       if (!element) return;
-      document.documentElement.style.setProperty("--mx", `${pointer.x}px`);
-      document.documentElement.style.setProperty("--my", `${pointer.y}px`);
       if (subject && !subject.isConnected) release();
       if (!subject) return;
 
@@ -67,8 +61,6 @@ export function PointerLight() {
     }
     function move(event: PointerEvent) {
       if (event.pointerType !== "mouse") return;
-      pointer.x = event.clientX;
-      pointer.y = event.clientY;
       const next = (event.target as Element).closest?.("[data-focus]") ?? null;
       if (next !== subject) {
         if (next) subject = next;

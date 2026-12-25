@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { createPortal } from "react-dom";
 import { photoAlt, photoUrl } from "@/lib/photo";
 import type { Photo } from "@/lib/types";
 
@@ -18,10 +19,13 @@ export function Loupe({
 }) {
   const image = useRef<HTMLImageElement>(null);
   const lens = useRef<HTMLDivElement>(null);
-  const [mouse, setMouse] = useState(false);
+  const point = useRef({ x: 0, y: 0 });
+  // Waar de loep in de pagina hangt; null als de muis niet op de foto is.
+  const [host, setHost] = useState<Element | null>(null);
 
-  function place(x: number, y: number) {
+  function place() {
     if (!image.current || !lens.current) return;
+    const { x, y } = point.current;
     const box = image.current.getBoundingClientRect();
     const zoom = Math.min(3.5, Math.max(2, photo.width / box.width));
     const style = lens.current.style;
@@ -29,19 +33,13 @@ export function Loupe({
     style.backgroundSize = `${box.width * zoom}px ${box.height * zoom}px`;
     style.backgroundPosition = `${SIZE / 2 - (x - box.left) * zoom}px ${SIZE / 2 - (y - box.top) * zoom}px`;
   }
+  useLayoutEffect(place);
 
-  function move(event: PointerEvent) {
-    if (event.pointerType !== "mouse") return;
-    setMouse(true);
-    place(event.clientX, event.clientY);
-  }
-
-  function click(event: MouseEvent) {
-    // Op een touchscreen zoom je met twee vingers; daar is geen loep nodig.
-    if ((event.nativeEvent as globalThis.PointerEvent).pointerType !== "mouse") return;
-    setMouse(true);
-    place(event.clientX, event.clientY);
-    onToggle();
+  function follow(event: MouseEvent<HTMLImageElement>) {
+    point.current = { x: event.clientX, y: event.clientY };
+    // Binnen een dialoog moet de loep in die dialoog hangen, anders ligt hij eronder.
+    setHost(event.currentTarget.closest("dialog") ?? document.body);
+    place();
   }
 
   return (
@@ -57,39 +55,30 @@ export function Loupe({
         width={photo.width}
         height={photo.height}
         style={{ backgroundColor: photo.color }}
-        onPointerMove={move}
-        onPointerLeave={() => setMouse(false)}
-        onClick={click}
+        onPointerMove={(event: PointerEvent<HTMLImageElement>) => {
+          if (event.pointerType === "mouse") follow(event);
+        }}
+        onPointerLeave={() => setHost(null)}
+        onClick={(event) => {
+          // Op een touchscreen zoom je met twee vingers; daar is geen loep nodig.
+          if ((event.nativeEvent as globalThis.PointerEvent).pointerType !== "mouse") return;
+          follow(event);
+          onToggle();
+        }}
       />
-      <div
-        ref={lens}
-        className="loupe"
-        data-on={(active && mouse) || undefined}
-        style={
-          active
-            ? { backgroundImage: `url("${photoUrl(photo.original_path ?? photo.large_path)}")` }
-            : undefined
-        }
-        aria-hidden
-      />
+      {active &&
+        host &&
+        createPortal(
+          <div
+            ref={lens}
+            className="loupe"
+            style={{
+              backgroundImage: `url("${photoUrl(photo.original_path ?? photo.large_path)}")`,
+            }}
+            aria-hidden
+          />,
+          host,
+        )}
     </>
-  );
-}
-
-/** Voor de fotopagina: dezelfde loep met een eigen knop. */
-export function PhotoViewer({ photo }: { photo: Photo }) {
-  const [active, setActive] = useState(false);
-  return (
-    <div className="photo-frame">
-      <Loupe photo={photo} active={active} onToggle={() => setActive(!active)} />
-      <button
-        type="button"
-        className="text-button loupe-button"
-        aria-pressed={active}
-        onClick={() => setActive(!active)}
-      >
-        {active ? "Loep wegleggen" : "Bekijk met de loep"}
-      </button>
-    </div>
   );
 }

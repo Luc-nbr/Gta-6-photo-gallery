@@ -16,7 +16,9 @@ export async function getPhotoOfTheDay(): Promise<Photo | null> {
   return (data as Photo[])[0] ?? null;
 }
 
-export async function getAlbums(options: { featured?: boolean; withPhotos?: boolean; previews?: boolean } = {}) {
+export async function getAlbums(
+  options: { featured?: boolean; withPhotos?: boolean; previews?: boolean } = {},
+) {
   let query = publicClient()
     .from("album_overview")
     .select("*")
@@ -32,7 +34,10 @@ export async function getAlbums(options: { featured?: boolean; withPhotos?: bool
   const { data: rows, error: previewError } = await publicClient()
     .from("albums")
     .select("id, photos!photos_album_id_fkey(thumb_path)")
-    .in("id", albums.map((album) => album.id))
+    .in(
+      "id",
+      albums.map((album) => album.id),
+    )
     .order("created_at", { referencedTable: "photos", ascending: false })
     .limit(6, { referencedTable: "photos" });
   check(previewError);
@@ -53,7 +58,9 @@ export const getAlbum = cache(async (slug: string): Promise<Album | null> => {
 });
 
 export const getPhoto = cache(
-  async (id: string): Promise<(Photo & { album: { slug: string; title: string } | null }) | null> => {
+  async (
+    id: string,
+  ): Promise<(Photo & { album: { slug: string; title: string } | null }) | null> => {
     if (!UUID.test(id)) return null;
     const { data, error } = await publicClient()
       .from("photos")

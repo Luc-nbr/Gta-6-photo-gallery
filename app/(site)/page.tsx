@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { AlbumCard } from "@/components/album-card";
-import { Hero } from "@/components/hero";
+import { AlbumPiles } from "@/components/album-piles";
+import { Letters } from "@/components/letters";
 import { PhotoGrid } from "@/components/photo-grid";
+import { PhotoTable } from "@/components/photo-table";
+import { SlideWheel } from "@/components/slide-wheel";
 import { formatDay, today } from "@/lib/dates";
 import { getAlbums, getFeaturedPhotos, getLatestPhotos, getPhotoOfTheDay } from "@/lib/queries";
 import { site } from "@/lib/site";
@@ -26,44 +28,48 @@ export default async function HomePage() {
     );
   }
 
-  const slides = [daily, ...favourites.filter((photo) => photo.id !== daily.id).slice(0, 4)];
+  // Bovenop ligt de foto van de dag, eromheen je favorieten en wat er nieuw is.
+  const loose = [daily, ...favourites, ...latest].filter(
+    (photo, index, all) => all.findIndex((other) => other.id === photo.id) === index,
+  );
   return (
     <>
-      <Hero photos={slides} day={formatDay(today(), { day: "numeric", month: "long" })} />
+      <PhotoTable
+        photos={loose.slice(0, 8)}
+        day={formatDay(today(), { day: "numeric", month: "short" }).replace(".", "")}
+      />
 
       {albums.length > 0 && (
-        <section className="featured-albums">
-          <div className="wrap">
-            <div className="section-head">
-              <h2>Uitgelichte albums</h2>
-              <Link href="/albums">Alle albums</Link>
-            </div>
-            <div className="album-stage" data-count={Math.min(albums.length, 4)}>
-              {albums.map((album, index) => (
-                <AlbumCard
-                  key={album.id}
-                  album={album}
-                  sizes={index === 0 ? "(max-width: 800px) 94vw, 60vw" : "(max-width: 800px) 94vw, 40vw"}
-                />
-              ))}
-            </div>
+        <section className="wrap section">
+          <div className="section-head">
+            <h2>
+              <Letters text="Pak een album" />
+            </h2>
+            <Link href="/albums" className="tape">
+              Alle albums
+            </Link>
           </div>
+          <AlbumPiles albums={albums} />
         </section>
       )}
 
       {favourites.length > 0 && (
-        <section className="wrap section wall-section">
-          <div className="section-head">
-            <h2>Favorieten</h2>
-          </div>
-          <PhotoGrid photos={favourites} layout="wall" />
+        <section className="favourites">
+          <h2>
+            <Letters text="Favorieten" />
+          </h2>
+          <SlideWheel photos={favourites} />
         </section>
       )}
 
       <section className="wrap section">
         <div className="section-head">
-          <h2>Nieuw toegevoegd</h2>
-          <Link href="/fotos">Alle foto’s</Link>
+          <h2>
+            <Letters text="Net binnen" />
+          </h2>
+          <Link href="/fotos" className="tape">
+            Alle foto’s
+          </Link>
         </div>
         <PhotoGrid photos={latest} />
       </section>

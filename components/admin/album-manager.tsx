@@ -21,7 +21,9 @@ export function AlbumManager({ albums }: { albums: Album[] }) {
       Promise.all(
         order.flatMap((item, position) =>
           // Vanaf 1, zodat een nieuw album (0) bovenaan verschijnt.
-          item.sort_order === position + 1 ? [] : [updateAlbum(item.id, { sort_order: position + 1 })],
+          item.sort_order === position + 1
+            ? []
+            : [updateAlbum(item.id, { sort_order: position + 1 })],
         ),
       ),
     );
@@ -120,7 +122,13 @@ function AlbumEditor({ album, onClose }: { album?: Album; onClose: () => void })
       <form className="form" onSubmit={save}>
         <label>
           Titel
-          <input name="title" defaultValue={album?.title} maxLength={120} pattern=".*\S.*" required />
+          <input
+            name="title"
+            defaultValue={album?.title}
+            maxLength={120}
+            pattern=".*\S.*"
+            required
+          />
         </label>
         <label>
           Beschrijving

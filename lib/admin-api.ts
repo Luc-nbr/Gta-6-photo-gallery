@@ -90,7 +90,10 @@ export async function deletePhotos(photos: Photo[]) {
   const { data, error } = await supabase
     .from("photos")
     .delete()
-    .in("id", photos.map((photo) => photo.id))
+    .in(
+      "id",
+      photos.map((photo) => photo.id),
+    )
     .select("id");
   check(error);
   const deleted = new Set((data ?? []).map((row) => row.id));
@@ -147,9 +150,7 @@ export async function deleteAlbum(id: string) {
 }
 
 export async function planDailyPhoto(day: string, photoId: string) {
-  const { error } = await browserClient()
-    .from("daily_photos")
-    .upsert({ day, photo_id: photoId });
+  const { error } = await browserClient().from("daily_photos").upsert({ day, photo_id: photoId });
   check(error);
 }
 

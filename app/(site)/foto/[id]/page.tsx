@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PhotoViewer } from "@/components/loupe";
+import { Letters } from "@/components/letters";
+import { PhotoViewer } from "@/components/photo-viewer";
 import { formatDate } from "@/lib/dates";
-import { downloadUrl, photoAlt, photoUrl } from "@/lib/photo";
+import { photoAlt, photoUrl } from "@/lib/photo";
 import { getPhoto } from "@/lib/queries";
 
 export async function generateMetadata({ params }: PageProps<"/foto/[id]">): Promise<Metadata> {
@@ -22,20 +23,25 @@ export default async function PhotoPage({ params }: PageProps<"/foto/[id]">) {
   const photo = await getPhoto((await params).id);
   if (!photo) notFound();
   return (
-    <article className="photo-page">
-      <PhotoViewer photo={photo} />
-      <div className="wrap photo-info">
-        <div>
-          <h1>{photo.title || photo.location || "Zonder titel"}</h1>
-          {photo.caption && <p className="lead">{photo.caption}</p>}
-        </div>
+    <article className="wrap photo-page">
+      <PhotoViewer photo={photo}>
         <dl>
-          {photo.location && photo.title && (
+          {photo.location && (
             <div>
               <dt>Locatie</dt>
               <dd>{photo.location}</dd>
             </div>
           )}
+          <div>
+            <dt>Toegevoegd</dt>
+            <dd>{formatDate(photo.created_at)}</dd>
+          </div>
+          <div>
+            <dt>Formaat</dt>
+            <dd>
+              {photo.width} × {photo.height}
+            </dd>
+          </div>
           {photo.album && (
             <div>
               <dt>Album</dt>
@@ -44,17 +50,18 @@ export default async function PhotoPage({ params }: PageProps<"/foto/[id]">) {
               </dd>
             </div>
           )}
-          <div>
-            <dt>Toegevoegd</dt>
-            <dd>{formatDate(photo.created_at)}</dd>
-          </div>
-          <div>
-            <dt>Bestand</dt>
-            <dd>
-              <a href={downloadUrl(photo)}>Downloaden</a>
-            </dd>
-          </div>
         </dl>
+      </PhotoViewer>
+      <div className="photo-text">
+        <h1>
+          <Letters text={photo.title || photo.location || "Zonder titel"} />
+        </h1>
+        {photo.caption && <p className="lead">{photo.caption}</p>}
+        {photo.album && (
+          <p>
+            Uit het album <Link href={`/albums/${photo.album.slug}`}>{photo.album.title}</Link>
+          </p>
+        )}
       </div>
     </article>
   );

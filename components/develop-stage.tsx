@@ -7,7 +7,13 @@ import { LARGE_WIDTH, THUMB_WIDTH, photoUrl } from "@/lib/photo";
 export type StageImage = { thumb: string; large: string; alt: string };
 
 /** Een beeld dat zich ontwikkelt zodra het verschijnt of wisselt. */
-export function DevelopStage({ image, priority = false }: { image: StageImage; priority?: boolean }) {
+export function DevelopStage({
+  image,
+  priority = false,
+}: {
+  image: StageImage;
+  priority?: boolean;
+}) {
   const stage = useRef<HTMLDivElement>(null);
   const developer = useRef<Developer | null>(null);
   const [plain, setPlain] = useState(false);

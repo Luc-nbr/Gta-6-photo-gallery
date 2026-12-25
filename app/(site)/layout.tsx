@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PointerLight } from "@/components/pointer-light";
+import { FocusFrame } from "@/components/focus-frame";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { site } from "@/lib/site";
 
@@ -17,8 +17,12 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           {site.name}
         </Link>
         <nav aria-label="Hoofdmenu">
-          <Link href="/albums">Albums</Link>
-          <Link href="/fotos">Alle foto’s</Link>
+          <Link href="/albums" className="tape">
+            Albums
+          </Link>
+          <Link href="/fotos" className="tape">
+            Alle foto’s
+          </Link>
           <ThemeToggle />
         </nav>
       </header>
@@ -26,13 +30,13 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <footer className="site-footer">
         <div className="wrap">
           <p>
-            Een fanproject. Niet verbonden aan Rockstar Games of Take-Two Interactive; GTA 6 en
-            alle beelden uit het spel zijn van hun rechthebbenden.
+            Een fanproject. Niet verbonden aan Rockstar Games of Take-Two Interactive; GTA 6 en alle
+            beelden uit het spel zijn van hun rechthebbenden.
           </p>
           <Link href="/admin">Beheer</Link>
         </div>
       </footer>
-      <PointerLight />
+      <FocusFrame />
     </>
   );
 }

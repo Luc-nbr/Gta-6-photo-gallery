@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DevelopStage } from "@/components/develop-stage";
+import { Letters } from "@/components/letters";
 import { Pager } from "@/components/pager";
 import { PhotoGrid } from "@/components/photo-grid";
-import { countLabel, photoUrl } from "@/lib/photo";
+import { photoUrl } from "@/lib/photo";
 import { getAlbum, getPhotoPage, pageNumber } from "@/lib/queries";
 
 export async function generateMetadata({ params }: PageProps<"/albums/[slug]">): Promise<Metadata> {
@@ -29,20 +29,22 @@ export default async function AlbumPage({ params, searchParams }: PageProps<"/al
   return (
     <div className="wrap">
       <header className="album-hero">
-        <div className="album-intro">
-          <Link href="/albums">Alle albums</Link>
-          <h1>{album.title}</h1>
-          {album.description && <p className="lead">{album.description}</p>}
-          <p className="hint">{countLabel(album.photo_count)}</p>
-        </div>
         {album.cover_thumb_path && album.cover_large_path && (
-          <div className="album-print gilt">
+          <div className="paper album-print">
             <DevelopStage
               image={{ thumb: album.cover_thumb_path, large: album.cover_large_path, alt: "" }}
               priority
             />
+            <span className="seal">
+              {album.photo_count}
+              <span className="sr-only"> {album.photo_count === 1 ? "foto" : "foto’s"}</span>
+            </span>
           </div>
         )}
+        <h1>
+          <Letters text={album.title} />
+        </h1>
+        {album.description && <p className="lead">{album.description}</p>}
       </header>
       <PhotoGrid key={page} photos={photos} />
       <Pager page={page} pages={pages} path={`/albums/${album.slug}`} />

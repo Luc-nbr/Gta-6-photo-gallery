@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/ysabeau/wght.css";
+import "@fontsource/shrikhand/latin-400.css";
+import "@fontsource/shrikhand/latin-ext-400.css";
 import "@fontsource-variable/ysabeau-office/wght.css";
 import { Setup } from "@/components/setup";
 import { isConfigured } from "@/lib/env";
