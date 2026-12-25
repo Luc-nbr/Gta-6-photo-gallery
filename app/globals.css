@@ -1,17 +1,32 @@
-/* Kleuren van Ocean Drive: flamingoroze gevels, diep zeegroen, koraal als accent. */
+/*
+ * Zwart met goud, of wit met goud. Goud is hier materiaal: massief goud voor de
+ * vlakken, verguldsel (.gilt) voor de lijsten. Het verguldsel vangt licht op de
+ * plek van de muis (--mx/--my, zie components/pointer-light.tsx).
+ */
 :root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0b0a08);
+  --panel: light-dark(#f4efe4, #191610);
+  --field: light-dark(#ffffff, #14110c);
+  --ink: light-dark(#14110b, #f4eee0);
+  --soft: light-dark(#5f584a, #b3a992);
+  --line: light-dark(#dccfae, #3b3221);
+  --gold: light-dark(#c39a45, #d2a950);
+  --gold-bright: light-dark(#d9b45f, #ecca7c);
+  --gold-text: light-dark(#7a5914, #dfbc6b);
+  --gold-deep: light-dark(#a57d2c, #7d602a);
+  --on-gold: #14110b;
+  --danger: light-dark(#a3200d, #ff9c86);
+  --display: "Ysabeau Variable", "Gill Sans", "Optima", sans-serif;
+  --body: "Ysabeau Office Variable", "Gill Sans", "Optima", sans-serif;
+  --gutter: clamp(16px, 3.4vw, 56px);
+  --out: cubic-bezier(0.16, 0.8, 0.24, 1);
+}
+:root[data-theme="light"] {
   color-scheme: light;
-  --shell: #fbe3dd;
-  --flamingo: #f3b3aa;
-  --sea: #0b3b3f;
-  --sea-soft: #3f6365;
-  --sea-dark: #072528;
-  --coral: #ff6a4d;
-  --danger: #a3200d;
-  --line: color-mix(in srgb, var(--sea) 25%, transparent);
-  --display: "Josefin Sans Variable", "Century Gothic", sans-serif;
-  --body: "Instrument Sans Variable", system-ui, sans-serif;
-  --gutter: clamp(16px, 4vw, 64px);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 *,
@@ -22,13 +37,22 @@
 
 body {
   margin: 0;
-  background: var(--shell);
-  color: var(--sea);
-  font: 400 1rem/1.6 var(--body);
+  background: var(--bg);
+  color: var(--ink);
+  font: 450 1.125rem/1.55 var(--body);
   overflow-x: clip;
   display: flex;
   flex-direction: column;
   min-height: 100svh;
+}
+main {
+  flex: 1 0 auto;
+  width: 100%;
+  padding-bottom: clamp(64px, 9vw, 144px);
+}
+::selection {
+  background: var(--gold);
+  color: var(--on-gold);
 }
 
 img {
@@ -40,20 +64,21 @@ h1,
 h2 {
   margin: 0;
   font-family: var(--display);
-  font-weight: 300;
-  line-height: 1.05;
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  letter-spacing: -0.02em;
+  font-size: clamp(3rem, 8vw, 7rem);
 }
 h2 {
-  font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  font-size: clamp(2.3rem, 4.6vw, 4rem);
 }
 
 a {
   color: inherit;
+  text-decoration-color: var(--gold);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
 }
@@ -61,8 +86,8 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 :focus-visible {
-  outline: 2px solid var(--coral);
-  outline-offset: 3px;
+  outline: 2px solid var(--gold-text);
+  outline-offset: 4px;
 }
 
 ul {
@@ -73,7 +98,7 @@ ul {
 
 .wrap {
   width: 100%;
-  max-width: 1600px;
+  max-width: 1760px;
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
@@ -86,11 +111,57 @@ ul {
   top: 16px;
   z-index: 10;
   padding: 8px 16px;
-  background: var(--sea);
-  color: var(--shell);
+  background: var(--gold);
+  color: var(--on-gold);
 }
 .no-scroll {
   overflow: hidden;
+}
+
+/* Een vergulde lijst: passe-partout, dan een gouden rand met een lichtvlek. */
+.gilt {
+  border: 2px solid var(--gold-deep);
+  background: var(--bg);
+  padding: var(--mat, 0px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gilt {
+    border-color: transparent;
+    background:
+      linear-gradient(var(--bg), var(--bg)) padding-box,
+      radial-gradient(
+          circle 460px at var(--mx, 30vw) var(--my, 10vh),
+          light-dark(#e9c468, #ffe9b4),
+          var(--gold) 38%,
+          var(--gold-deep)
+        )
+        fixed border-box;
+  }
+}
+
+/* --------------------------------------------------------- licht en donker */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -9px;
+  border: 0;
+  background: none;
+  color: var(--gold-text);
+  cursor: pointer;
+}
+.theme-toggle svg {
+  transition: transform 0.7s var(--out);
+}
+.theme-toggle:hover svg {
+  transform: rotate(60deg);
 }
 
 /* ------------------------------------------------------------ kop en voet */
@@ -101,36 +172,50 @@ ul {
   align-items: center;
   justify-content: space-between;
   gap: 0 32px;
-  padding-block: 14px;
+  min-height: 72px;
+  padding-block: 8px;
 }
 .brand {
-  font: 300 2.1rem/1 var(--display);
+  font: 300 2rem/1.2 var(--display);
   letter-spacing: -0.02em;
   text-decoration: none;
-  padding-top: 0.35em;
 }
 .site-header nav {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0 28px;
 }
-.site-header nav > * {
-  padding-block: 10px;
-}
 .site-header nav a {
-  text-decoration-color: transparent;
+  padding-block: 9px;
+  text-decoration: none;
+  background: linear-gradient(var(--gold), var(--gold)) no-repeat 0 calc(100% - 8px) / 0 1px;
+  transition: background-size 0.45s var(--out);
 }
 .site-header nav a:hover {
-  text-decoration-color: currentColor;
+  background-size: 100% 1px;
 }
-
-main {
-  flex: 1 0 auto;
-  width: 100%;
-  padding-bottom: clamp(64px, 9vw, 128px);
+@media (max-width: 480px) {
+  .site-header {
+    gap: 0 12px;
+  }
+  .brand {
+    font-size: 1.7rem;
+  }
+  .site-header nav {
+    gap: 0 16px;
+  }
 }
 .site-footer {
-  background: var(--flamingo);
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.site-footer a {
+  text-decoration-color: currentColor;
+  padding-block: 10px;
+}
+.site-footer :focus-visible {
+  outline-color: var(--on-gold);
 }
 .site-footer .wrap {
   display: flex;
@@ -138,84 +223,162 @@ main {
   justify-content: space-between;
   align-items: center;
   gap: 16px 48px;
-  padding-block: 40px;
+  padding-block: 36px;
 }
 .site-footer p {
   margin: 0;
-  max-width: 62ch;
-  font-size: 0.9rem;
+  max-width: 66ch;
+  font-size: 1rem;
 }
 
-/* --------------------------------------------------------- foto van de dag */
+/* ------------------------------------------------- beeld dat zich ontwikkelt */
 
-.daily-photo {
-  display: block;
-}
-.daily-photo img {
+.stage {
+  position: relative;
   width: 100%;
-  height: min(78svh, 56.25vw);
-  min-height: 300px;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+.stage img,
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
-/* Een kalenderblaadje dat over de onderrand van de foto hangt. */
-.leaf {
-  position: relative;
+.stage canvas {
+  background-color: var(--bg);
+}
+/* De gewone foto wacht even op de animatie, maar verschijnt altijd. */
+@media (prefers-reduced-motion: no-preference) {
+  .stage:not([data-plain]) img {
+    animation: arrive 0.6s 4s backwards;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------- hero */
+
+.hero {
+  display: grid;
+  grid-template-rows: minmax(260px, 1fr) auto;
+  height: calc(100svh - 72px);
+  min-height: 560px;
+  padding-inline: var(--gutter);
+}
+.hero-print {
+  --mat: clamp(6px, 0.9vw, 14px);
+  display: block;
+  min-height: 0;
+}
+.hero-label {
   display: flex;
-  align-items: stretch;
-  width: fit-content;
-  max-width: min(100%, 860px);
-  margin-top: clamp(-150px, -9vw, -56px);
-  background: var(--shell);
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 48px;
+  padding-block: clamp(14px, 1.8vw, 26px) clamp(18px, 2vw, 30px);
 }
-.leaf time {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: clamp(112px, 15vw, 210px);
-  padding: 20px 16px 16px;
-  background: var(--coral);
-  color: var(--sea-dark);
-  font-family: var(--display);
-}
-.leaf-day {
-  font-size: clamp(4.2rem, 10vw, 8.5rem);
-  font-weight: 300;
-  line-height: 0.8;
-  letter-spacing: -0.04em;
-  padding-top: 0.14em;
-}
-.leaf-month {
-  font-size: clamp(1rem, 1.6vw, 1.35rem);
-  font-weight: 400;
-}
-.leaf-text {
-  align-self: center;
+.hero h1 {
   min-width: 0;
-  padding: clamp(18px, 2.4vw, 36px) clamp(18px, 3vw, 48px);
-  overflow-wrap: anywhere;
+  font-size: clamp(2.7rem, 7vw, 6.6rem);
 }
-.leaf-text h1 {
-  font-size: clamp(1.75rem, 3.8vw, 3.2rem);
+.hero-kind {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--gold-text);
+  font: 500 1.2rem/1.4 var(--body);
+  letter-spacing: 0;
 }
-.leaf-text p {
-  margin: 6px 0 0;
-  color: var(--sea-soft);
+.hero-title {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.1em;
+}
+.hero-title > span {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+  overflow-wrap: anywhere;
+  padding-bottom: 0.08em;
+  animation: rise 1s 0.15s var(--out) backwards;
 }
-.leaf-text .leaf-title {
-  color: var(--sea);
-  font-size: 1.15rem;
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+.strip {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+.strip button {
+  position: relative;
+  width: clamp(48px, 6vw, 96px);
+  aspect-ratio: 3 / 2;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold-text);
+  cursor: pointer;
+}
+.strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+  transition: opacity 0.3s;
+}
+.strip button:hover img,
+.strip [aria-current="true"] img {
+  opacity: 1;
+}
+.strip-time {
+  position: absolute;
+  inset: auto 0 -7px;
+  height: 3px;
+  background: var(--gold);
+  transform-origin: left;
+  animation: fill 9s linear both;
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.strip .strip-play {
+  display: grid;
+  place-items: center;
+  width: 44px;
+}
+@media (max-width: 760px) {
+  .hero-label {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .strip button {
+    flex: 1;
+    width: auto;
+  }
+  .strip .strip-play {
+    flex: none;
+    width: 44px;
+  }
 }
 
 /* ---------------------------------------------------------------- secties */
 
 .section {
-  padding-top: clamp(56px, 8vw, 112px);
+  padding-top: clamp(64px, 9vw, 144px);
 }
 .section-head {
   display: flex;
@@ -223,10 +386,10 @@ main {
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 24px;
-  margin-bottom: clamp(20px, 2.6vw, 36px);
+  margin-bottom: clamp(22px, 3vw, 44px);
 }
 .page {
-  padding-top: clamp(28px, 5vw, 72px);
+  padding-top: clamp(20px, 3.4vw, 56px);
 }
 .page > h1,
 .page > .lead {
@@ -234,27 +397,21 @@ main {
 }
 .lead {
   margin: 0;
-  max-width: 62ch;
-  font-size: 1.15rem;
-  color: var(--sea-soft);
+  max-width: 56ch;
+  font-size: 1.3rem;
+  line-height: 1.45;
+  color: var(--soft);
   overflow-wrap: anywhere;
 }
 .page > .grid,
 .page > .album-grid {
   margin-top: clamp(24px, 3.5vw, 48px);
 }
-.back {
-  display: inline-block;
-  margin-bottom: 20px;
-}
 
 /* ----------------------------------------------------------------- albums */
 
 .featured-albums {
-  margin-top: clamp(48px, 7vw, 104px);
-  padding-block: clamp(48px, 6vw, 96px);
-  background: var(--sea);
-  color: var(--shell);
+  padding-top: clamp(56px, 7vw, 112px);
 }
 .album-card {
   display: flex;
@@ -263,42 +420,72 @@ main {
   text-decoration: none;
 }
 .album-cover {
+  --mat: clamp(6px, 0.7vw, 11px);
   display: block;
   flex: 1;
   aspect-ratio: 16 / 10;
+}
+.album-images {
+  position: relative;
+  display: block;
+  height: 100%;
   overflow: hidden;
-  background: var(--flamingo);
 }
 .album-cover img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.album-card:hover img {
-  transform: scale(1.03);
+.album-cover .preview {
+  visibility: hidden;
+}
+.album-cover .preview[data-on] {
+  visibility: visible;
+}
+.preview-ticks {
+  position: absolute;
+  inset: auto 12px 12px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.preview-ticks i {
+  flex: 1;
+  height: 2px;
+  background: rgb(255 255 255 / 0.55);
+}
+.preview-ticks i[data-on] {
+  background: #ecca7c;
+}
+@media (hover: hover) {
+  .album-card:hover .preview-ticks {
+    opacity: 1;
+  }
 }
 .album-label {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 16px;
-  padding-top: 14px;
+  padding-top: 12px;
 }
 .album-title {
   min-width: 0;
-  font: 400 clamp(1.25rem, 1.8vw, 1.6rem) / 1.15 var(--display);
+  font: 300 clamp(1.5rem, 2vw, 1.9rem) / 1.15 var(--display);
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 .album-count {
   flex: none;
-  font-size: 0.9rem;
-  opacity: 0.8;
+  color: var(--soft);
 }
 .album-grid,
 .album-stage {
   display: grid;
-  gap: clamp(24px, 3vw, 48px) clamp(16px, 2vw, 32px);
+  gap: clamp(28px, 3vw, 52px) clamp(16px, 2.2vw, 40px);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
 }
 /* Het eerste album krijgt het grote podium, de volgende twee staan ernaast. */
@@ -316,36 +503,121 @@ main {
   .album-stage > :first-child .album-cover {
     aspect-ratio: auto;
   }
-  .album-stage > :first-child .album-title {
-    font-size: clamp(1.8rem, 3vw, 2.6rem);
-    font-weight: 300;
+  .album-stage > :first-child .album-title,
+  .album-stage[data-count="2"] .album-title {
+    font-size: clamp(2rem, 3.4vw, 3.2rem);
+    font-weight: 200;
   }
   .album-stage[data-count="1"] > * {
     grid-column: 1 / -1;
   }
-  .album-stage[data-count="1"] .album-cover {
+  .album-stage[data-count="1"] > * .album-cover {
     aspect-ratio: 21 / 9;
   }
   .album-stage[data-count="2"] > * {
     grid-column: span 3;
     grid-row: auto;
   }
-  .album-stage[data-count="2"] .album-title {
-    font-size: clamp(1.8rem, 3vw, 2.6rem);
-    font-weight: 300;
-  }
   .album-stage[data-count="2"] > * .album-cover {
     aspect-ratio: 16 / 10;
+  }
+}
+
+/* De albumpagina is met een muis een inhoudsopgave, op een telefoon gewone kaarten. */
+.album-index {
+  display: none;
+}
+@media (min-width: 900px) and (hover: hover) {
+  .album-index {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 5vw, 96px);
+    align-items: start;
+    margin-top: clamp(16px, 2vw, 32px);
+  }
+  .album-index + .album-grid {
+    display: none;
+  }
+}
+.album-index li {
+  border-bottom: 1px solid var(--line);
+}
+.album-index a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: clamp(12px, 1.3vw, 22px);
+  text-decoration: none;
+}
+.index-title {
+  min-width: 0;
+  font: 200 clamp(2rem, 3.6vw, 3.6rem) / 1.05 var(--display);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  transition:
+    transform 0.6s var(--out),
+    font-weight 0.4s;
+}
+.index-count {
+  flex: none;
+  color: var(--soft);
+}
+.album-index [data-active] .index-title {
+  color: var(--gold-text);
+  font-weight: 400;
+  transform: translateX(14px);
+}
+.index-print {
+  --mat: clamp(6px, 0.9vw, 14px);
+  position: sticky;
+  top: 24px;
+  height: min(calc(100svh - 290px), 48vw);
+  min-height: 320px;
+}
+
+.album-hero {
+  display: grid;
+  gap: 24px clamp(32px, 5vw, 96px);
+  align-items: end;
+  margin-bottom: clamp(32px, 5vw, 80px);
+}
+.album-intro {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding-block: 12px;
+}
+.album-intro a {
+  justify-self: start;
+}
+.album-intro h1 {
+  font-size: clamp(3rem, 7vw, 6.4rem);
+  overflow-wrap: anywhere;
+}
+.album-intro p {
+  margin: 0;
+}
+.album-print {
+  --mat: clamp(6px, 0.9vw, 14px);
+  height: clamp(240px, 60vw, 420px);
+}
+@media (min-width: 900px) {
+  .album-hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  }
+  .album-print {
+    height: min(70svh, 46vw);
   }
 }
 
 /* -------------------------------------------------------------- fotoraster */
 
 .grid {
-  --row: clamp(170px, 21vw, 340px);
+  --row: clamp(170px, 21vw, 360px);
   display: flex;
   flex-wrap: wrap;
-  gap: clamp(6px, 0.8vw, 12px);
+  gap: clamp(8px, 0.9vw, 16px);
 }
 .grid li {
   flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
@@ -362,28 +634,111 @@ main {
   display: block;
   overflow: hidden;
 }
+.print {
+  display: block;
+  overflow: hidden;
+}
 .grid img {
   width: 100%;
   height: auto;
 }
-.grid-caption {
+.grid .print-label {
   position: absolute;
   inset: auto 0 0;
-  padding: 40px 14px 10px;
-  background: linear-gradient(transparent, rgb(7 37 40 / 0.8));
+  padding: 48px 18px 14px;
+  background: linear-gradient(transparent, rgb(11 10 8 / 0.8));
   color: #fff;
-  font-size: 0.95rem;
   opacity: 0;
   transition: opacity 0.25s;
+  pointer-events: none;
 }
-.grid a:hover .grid-caption,
-.grid a:focus-visible .grid-caption {
+.grid a:hover .print-label,
+.grid a:focus-visible .print-label {
   opacity: 1;
 }
 @media (max-width: 640px) {
   .grid::after {
     content: none;
   }
+}
+
+/* Foto's schuiven tijdens het scrollen iets binnen hun kader. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .grid img,
+    .album-images > img:first-child {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes drift {
+  from {
+    transform: scale(1.1) translateY(-3%);
+  }
+  to {
+    transform: scale(1.1) translateY(3%);
+  }
+}
+
+/* Een wand met ingelijste afdrukken en een kaartje eronder. */
+.wall-section {
+  overflow: hidden;
+  max-width: none;
+  margin-top: clamp(64px, 9vw, 144px);
+  padding-block: clamp(48px, 6vw, 96px) clamp(28px, 3vw, 48px);
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.wall-section :focus-visible {
+  outline-color: var(--on-gold);
+}
+.wall {
+  --height: clamp(220px, 34vw, 520px);
+  display: flex;
+  gap: clamp(24px, 3.4vw, 64px);
+  margin-inline: calc(var(--gutter) * -1);
+  padding: 4px var(--gutter) 28px;
+  overflow-x: auto;
+  scrollbar-color: var(--on-gold) transparent;
+  scrollbar-width: thin;
+}
+@media (hover: hover) {
+  .wall {
+    cursor: grab;
+    user-select: none;
+  }
+  .wall[data-dragging],
+  .wall[data-dragging] a {
+    cursor: grabbing;
+  }
+}
+.wall li {
+  flex: none;
+  width: min(82vw, calc(var(--ratio) * var(--height)));
+}
+.wall a {
+  display: block;
+  text-decoration: none;
+}
+.wall .print {
+  border: 0;
+  background: var(--bg);
+  --mat: clamp(10px, 1.6vw, 28px);
+}
+.wall img {
+  width: 100%;
+  height: auto;
+}
+.wall .print-label {
+  display: block;
+  padding-top: 14px;
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+.wall small {
+  display: block;
+  font-size: 1.05rem;
 }
 
 .pager {
@@ -396,6 +751,52 @@ main {
   padding-block: 10px;
 }
 
+/* ------------------------------------------------------- scherpstelkader */
+
+.af {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.af[data-on] {
+  opacity: 1;
+}
+.af i {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: solid #f0cd7e;
+  border-width: 2px 0 0 2px;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.7));
+  transition: margin 0.25s var(--out);
+}
+.af i:nth-child(1) {
+  top: 0;
+  left: 0;
+}
+.af i:nth-child(2) {
+  top: 0;
+  right: 0;
+  rotate: 90deg;
+}
+.af i:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  rotate: 180deg;
+}
+.af i:nth-child(4) {
+  bottom: 0;
+  left: 0;
+  rotate: 270deg;
+}
+.af[data-locked] i {
+  margin: 14px;
+}
+
 /* --------------------------------------------------------------- lightbox */
 
 .lightbox {
@@ -406,15 +807,15 @@ main {
   margin: 0;
   padding: 0;
   border: 0;
-  background: var(--sea-dark);
-  color: var(--shell);
+  background: var(--bg);
+  color: var(--ink);
 }
 .lightbox[open] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
 .lightbox::backdrop {
-  background: var(--sea-dark);
+  background: var(--bg);
 }
 .lightbox-bar {
   display: flex;
@@ -424,11 +825,12 @@ main {
 }
 .lightbox-bar span {
   margin-right: auto;
+  color: var(--gold-text);
   font-variant-numeric: tabular-nums;
 }
 .lightbox-bar a,
 .lightbox-bar button {
-  padding-block: 10px;
+  padding-block: 9px;
 }
 .lightbox button {
   border: 0;
@@ -437,18 +839,34 @@ main {
   font: inherit;
   cursor: pointer;
 }
+.lightbox [aria-pressed="true"] {
+  color: var(--gold-text);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
 .lightbox-stage {
   position: relative;
   display: grid;
   place-items: center;
   min-height: 0;
 }
-.lightbox-stage img {
+.lightbox-stage .loupe-image {
   width: auto;
   height: auto;
   max-width: 100%;
   max-height: 100%;
   min-height: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox-stage .loupe-image {
+    animation: settle 0.6s var(--out);
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
 }
 .lightbox .step {
   position: absolute;
@@ -458,11 +876,12 @@ main {
   place-items: center;
   width: 52px;
   height: 72px;
-  background: rgb(7 37 40 / 0.6);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  color: var(--ink);
 }
 .lightbox .step:hover {
-  background: var(--coral);
-  color: var(--sea-dark);
+  background: var(--gold);
+  color: var(--on-gold);
 }
 .lightbox .next {
   right: 0;
@@ -477,11 +896,52 @@ main {
   padding: 14px var(--gutter) 20px;
 }
 .lightbox-text h2 {
-  font-size: 1.6rem;
+  font-size: 2rem;
+  font-weight: 300;
 }
 .lightbox-text p {
   margin: 4px 0 0;
   max-width: 75ch;
+  color: var(--soft);
+}
+
+/* ------------------------------------------------------------------- loep */
+
+.loupe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 260px;
+  height: 260px;
+  border: 3px solid var(--gold-bright);
+  border-radius: 50%;
+  background: #000 no-repeat;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.5),
+    inset 0 0 26px rgb(0 0 0 / 0.45),
+    0 18px 40px rgb(0 0 0 / 0.45);
+  background-origin: border-box;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.loupe[data-on] {
+  opacity: 1;
+}
+.loupe-button {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .loupe-image {
+    cursor: zoom-in;
+  }
+  .loupe-image[data-active] {
+    cursor: none;
+  }
+  .loupe-button {
+    display: inline-block;
+  }
 }
 
 /* -------------------------------------------------------------- fotopagina */
@@ -489,19 +949,25 @@ main {
 .photo-frame {
   display: grid;
   place-items: center;
-  background: var(--sea-dark);
+  padding-inline: var(--gutter);
 }
-.photo-frame img {
+.photo-frame .loupe-image {
   width: auto;
   height: auto;
   max-height: 74svh;
+}
+.photo-frame .loupe-button {
+  justify-self: end;
 }
 .photo-info {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 32px 80px;
-  padding-top: clamp(24px, 4vw, 56px);
+  padding-top: clamp(20px, 2vw, 36px);
+}
+.photo-info h1 {
+  font-size: clamp(2.7rem, 6vw, 5.4rem);
 }
 .photo-info > div {
   flex: 1 1 340px;
@@ -513,7 +979,7 @@ main {
   white-space: pre-line;
 }
 .photo-info dl {
-  flex: 0 1 380px;
+  flex: 0 1 400px;
   margin: 0;
 }
 .photo-info dl div {
@@ -524,7 +990,7 @@ main {
   border-bottom: 1px solid var(--line);
 }
 .photo-info dt {
-  color: var(--sea-soft);
+  color: var(--soft);
 }
 .photo-info dd {
   margin: 0;
@@ -540,6 +1006,11 @@ main {
   gap: 16px;
   padding-block: clamp(72px, 16vh, 180px);
 }
+.notice h1,
+.login h1,
+.page:has(.uploader, .rows, .admin-head, .daily-now) h1 {
+  font-size: clamp(2.6rem, 5vw, 4rem);
+}
 .notice p {
   margin: 0;
   font-size: 1.15rem;
@@ -553,21 +1024,22 @@ code {
 
 .button {
   display: inline-block;
-  min-height: 46px;
-  padding: 11px 24px;
-  border: 1px solid var(--sea);
-  background: var(--sea);
-  color: var(--shell);
-  font: 500 1rem/1.4 var(--body);
+  min-height: 48px;
+  padding: 11px 26px;
+  border: 1px solid var(--gold);
+  background: var(--gold);
+  color: var(--on-gold);
+  font: 600 1.05rem/1.4 var(--body);
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 0.2s;
 }
 .button:hover {
-  background: var(--sea-dark);
+  background: var(--gold-bright);
 }
 .button.quiet {
   background: none;
-  color: var(--sea);
+  color: var(--ink);
 }
 .text-button {
   border: 0;
@@ -575,7 +1047,7 @@ code {
   background: none;
   color: inherit;
   font: inherit;
-  text-decoration: underline 1px;
+  text-decoration: underline 1px var(--gold);
   text-underline-offset: 0.3em;
   cursor: pointer;
 }
@@ -592,7 +1064,7 @@ button:disabled {
   font-weight: 500;
 }
 .hint {
-  color: var(--sea-soft);
+  color: var(--soft);
   font-size: 0.95rem;
 }
 
@@ -611,10 +1083,10 @@ textarea {
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
-  border: 1px solid var(--sea-soft);
+  border: 1px solid var(--soft);
   border-radius: 0;
-  background: #fff;
-  color: var(--sea);
+  background: var(--field);
+  color: var(--ink);
   font: inherit;
 }
 .check {
@@ -630,11 +1102,11 @@ textarea {
   width: 20px;
   height: 20px;
   margin: 2px 0 0;
-  accent-color: var(--sea);
+  accent-color: var(--gold);
 }
 .check small {
   display: block;
-  color: var(--sea-soft);
+  color: var(--soft);
   font-size: 0.875rem;
 }
 .form-actions {
@@ -656,14 +1128,14 @@ textarea {
   max-height: calc(100dvh - 24px);
   padding: clamp(18px, 3vw, 36px);
   border: 0;
-  background: var(--shell);
-  color: var(--sea);
+  background: light-dark(#ffffff, #191610);
+  color: var(--ink);
 }
 .modal:not(:has(.editor)) {
   max-width: 520px;
 }
 .modal::backdrop {
-  background: rgb(7 37 40 / 0.75);
+  background: rgb(11 10 8 / 0.8);
 }
 .modal-head {
   display: flex;
@@ -711,18 +1183,21 @@ textarea {
   gap: 14px;
   min-height: 280px;
   padding: 24px;
-  background: var(--flamingo);
+  background: var(--panel);
   text-align: center;
 }
 .dropzone[data-dragging] {
-  background: var(--coral);
+  background: var(--gold);
+}
+.dropzone[data-dragging] p {
+  color: var(--on-gold);
 }
 .dropzone p {
   margin: 0;
-  color: var(--sea);
+  color: var(--ink);
 }
 .dropzone .dropzone-title {
-  font: 300 clamp(1.5rem, 3vw, 2.2rem) / 1.1 var(--display);
+  font: 250 clamp(1.7rem, 3vw, 2.5rem) / 1.1 var(--display);
 }
 .upload-options {
   display: grid;
@@ -745,16 +1220,16 @@ progress {
   height: 8px;
   border: 0;
   appearance: none;
-  background: var(--flamingo);
+  background: var(--panel);
 }
 progress::-webkit-progress-bar {
-  background: var(--flamingo);
+  background: var(--panel);
 }
 progress::-webkit-progress-value {
-  background: var(--sea);
+  background: var(--gold);
 }
 progress::-moz-progress-bar {
-  background: var(--sea);
+  background: var(--gold);
 }
 
 .filters {
@@ -768,7 +1243,7 @@ progress::-moz-progress-bar {
   text-decoration: none;
 }
 .filters a[aria-current] {
-  box-shadow: inset 0 -3px var(--coral);
+  box-shadow: inset 0 -3px var(--gold);
 }
 
 .manage-grid {
@@ -794,7 +1269,7 @@ progress::-moz-progress-bar {
   object-fit: cover;
 }
 .manage-grid li[data-selected] img {
-  outline: 4px solid var(--coral);
+  outline: 4px solid var(--gold);
   outline-offset: -4px;
 }
 .manage-grid .check {
@@ -811,8 +1286,8 @@ progress::-moz-progress-bar {
   top: 0;
   left: 0;
   padding: 2px 10px;
-  background: var(--sea);
-  color: var(--shell);
+  background: var(--ink);
+  color: var(--bg);
   font-size: 0.85rem;
 }
 .bulk-bar {
@@ -825,12 +1300,12 @@ progress::-moz-progress-bar {
   gap: 8px 20px;
   margin-top: 24px;
   padding: 12px 20px;
-  background: var(--sea);
-  color: var(--shell);
+  background: var(--ink);
+  color: var(--bg);
 }
 .bulk-bar .error {
   width: 100%;
-  color: var(--flamingo);
+  color: inherit;
 }
 .bulk-bar select {
   width: auto;
@@ -869,7 +1344,7 @@ progress::-moz-progress-bar {
   width: 112px;
   height: 70px;
   object-fit: cover;
-  background: var(--flamingo);
+  background: var(--panel);
 }
 .row-text {
   display: grid;
@@ -894,7 +1369,12 @@ progress::-moz-progress-bar {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before {
     transition: none !important;
+  }
+  .hero-title > span,
+  .strip-time {
+    animation: none;
   }
 }

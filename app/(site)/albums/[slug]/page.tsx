@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DevelopStage } from "@/components/develop-stage";
 import { Pager } from "@/components/pager";
 import { PhotoGrid } from "@/components/photo-grid";
 import { countLabel, photoUrl } from "@/lib/photo";
@@ -26,12 +27,23 @@ export default async function AlbumPage({ params, searchParams }: PageProps<"/al
   const { photos, pages } = await getPhotoPage(page, album.id);
 
   return (
-    <div className="wrap page">
-      <Link href="/albums" className="back">
-        Alle albums
-      </Link>
-      <h1>{album.title}</h1>
-      <p className="lead">{album.description || countLabel(album.photo_count)}</p>
+    <div className="wrap">
+      <header className="album-hero">
+        <div className="album-intro">
+          <Link href="/albums">Alle albums</Link>
+          <h1>{album.title}</h1>
+          {album.description && <p className="lead">{album.description}</p>}
+          <p className="hint">{countLabel(album.photo_count)}</p>
+        </div>
+        {album.cover_thumb_path && album.cover_large_path && (
+          <div className="album-print gilt">
+            <DevelopStage
+              image={{ thumb: album.cover_thumb_path, large: album.cover_large_path, alt: "" }}
+              priority
+            />
+          </div>
+        )}
+      </header>
       <PhotoGrid key={page} photos={photos} />
       <Pager page={page} pages={pages} path={`/albums/${album.slug}`} />
     </div>

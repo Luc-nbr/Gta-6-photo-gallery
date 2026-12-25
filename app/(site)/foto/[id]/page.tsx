@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PhotoImage } from "@/components/photo-image";
+import { PhotoViewer } from "@/components/loupe";
 import { formatDate } from "@/lib/dates";
 import { downloadUrl, photoAlt, photoUrl } from "@/lib/photo";
 import { getPhoto } from "@/lib/queries";
@@ -23,9 +23,7 @@ export default async function PhotoPage({ params }: PageProps<"/foto/[id]">) {
   if (!photo) notFound();
   return (
     <article className="photo-page">
-      <div className="photo-frame">
-        <PhotoImage photo={photo} sizes="100vw" priority />
-      </div>
+      <PhotoViewer photo={photo} />
       <div className="wrap photo-info">
         <div>
           <h1>{photo.title || photo.location || "Zonder titel"}</h1>

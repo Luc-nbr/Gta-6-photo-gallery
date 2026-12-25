@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AlbumCard } from "@/components/album-card";
+import { Hero } from "@/components/hero";
 import { PhotoGrid } from "@/components/photo-grid";
-import { PhotoImage } from "@/components/photo-image";
 import { formatDay, today } from "@/lib/dates";
 import { getAlbums, getFeaturedPhotos, getLatestPhotos, getPhotoOfTheDay } from "@/lib/queries";
 import { site } from "@/lib/site";
@@ -9,8 +9,8 @@ import { site } from "@/lib/site";
 export default async function HomePage() {
   const [daily, albums, favourites, latest] = await Promise.all([
     getPhotoOfTheDay(),
-    getAlbums({ featured: true, withPhotos: true }),
-    getFeaturedPhotos(9),
+    getAlbums({ featured: true, withPhotos: true, previews: true }),
+    getFeaturedPhotos(12),
     getLatestPhotos(15),
   ]);
 
@@ -26,27 +26,10 @@ export default async function HomePage() {
     );
   }
 
-  const day = today();
+  const slides = [daily, ...favourites.filter((photo) => photo.id !== daily.id).slice(0, 4)];
   return (
     <>
-      <section className="daily" aria-labelledby="dagfoto">
-        <Link href={`/foto/${daily.id}`} className="daily-photo">
-          <PhotoImage photo={daily} sizes="100vw" priority />
-        </Link>
-        <div className="wrap">
-          <div className="leaf">
-            <time dateTime={day}>
-              <span className="leaf-day">{formatDay(day, { day: "numeric" })}</span>
-              <span className="leaf-month">{formatDay(day, { month: "long" })}</span>
-            </time>
-            <div className="leaf-text">
-              <h1 id="dagfoto">Foto van de dag</h1>
-              {daily.title && <p className="leaf-title">{daily.title}</p>}
-              {(daily.location || daily.caption) && <p>{daily.location || daily.caption}</p>}
-            </div>
-          </div>
-        </div>
-      </section>
+      <Hero photos={slides} day={formatDay(today(), { day: "numeric", month: "long" })} />
 
       {albums.length > 0 && (
         <section className="featured-albums">
@@ -69,11 +52,11 @@ export default async function HomePage() {
       )}
 
       {favourites.length > 0 && (
-        <section className="wrap section">
+        <section className="wrap section wall-section">
           <div className="section-head">
             <h2>Favorieten</h2>
           </div>
-          <PhotoGrid photos={favourites} />
+          <PhotoGrid photos={favourites} layout="wall" />
         </section>
       )}
 

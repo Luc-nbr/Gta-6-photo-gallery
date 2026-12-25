@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { downloadUrl, photoAlt, photoUrl } from "@/lib/photo";
 import type { Photo } from "@/lib/types";
+import { Loupe } from "./loupe";
 
 export function Lightbox({
   photos,
@@ -18,6 +19,7 @@ export function Lightbox({
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const [loupe, setLoupe] = useState(false);
   const photo = photos[index];
   const hasPrevious = index > 0;
   const hasNext = index < photos.length - 1;
@@ -72,6 +74,14 @@ export function Lightbox({
         <span>
           {index + 1} / {photos.length}
         </span>
+        <button
+          type="button"
+          className="loupe-button"
+          aria-pressed={loupe}
+          onClick={() => setLoupe(!loupe)}
+        >
+          Loep
+        </button>
         <a href={`/foto/${photo.id}`}>Fotopagina</a>
         <a href={downloadUrl(photo)}>Download</a>
         <button ref={closeButton} type="button" onClick={onClose}>
@@ -84,15 +94,7 @@ export function Lightbox({
           if (event.target === event.currentTarget) onClose();
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          key={photo.id}
-          src={photoUrl(photo.large_path)}
-          alt={photoAlt(photo)}
-          width={photo.width}
-          height={photo.height}
-          style={{ backgroundColor: photo.color }}
-        />
+        <Loupe photo={photo} active={loupe} onToggle={() => setLoupe(!loupe)} />
         {hasPrevious && (
           <button type="button" className="step previous" onClick={() => move(-1)} aria-label="Vorige foto">
             <Chevron />

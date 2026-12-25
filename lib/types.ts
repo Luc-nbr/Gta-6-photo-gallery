@@ -27,6 +27,8 @@ export type Album = {
   cover_thumb_path: string | null;
   cover_large_path: string | null;
   cover_color: string | null;
+  /** Kleine formaten om doorheen te bladeren; alleen gevuld als erom gevraagd is. */
+  previews?: string[];
 };
 
 export type DailyPhoto = { day: string; photo: Photo };

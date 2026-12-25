@@ -1,12 +1,24 @@
 "use client";
 
-import { useState, type CSSProperties, type MouseEvent } from "react";
+import { useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import type { Photo } from "@/lib/types";
 import { Lightbox } from "./lightbox";
 import { PhotoImage } from "./photo-image";
+import { useDragScroll } from "./use-drag-scroll";
 
-/** Rijen van gelijke hoogte waarin elke foto zijn eigen verhouding houdt. */
-export function PhotoGrid({ photos }: { photos: Photo[] }) {
+/**
+ * Rijen van gelijke hoogte waarin elke foto zijn eigen verhouding houdt, of
+ * ("wall") een wand met ingelijste foto's die je opzij kunt slepen.
+ */
+export function PhotoGrid({
+  photos,
+  layout = "grid",
+}: {
+  photos: Photo[];
+  layout?: "grid" | "wall";
+}) {
+  const list = useRef<HTMLUListElement>(null);
+  useDragScroll(list, layout === "wall");
   const [open, setOpen] = useState<number | null>(null);
 
   function handleClick(event: MouseEvent, index: number) {
@@ -18,18 +30,25 @@ export function PhotoGrid({ photos }: { photos: Photo[] }) {
 
   return (
     <>
-      <ul className="grid">
+      <ul ref={list} className={layout}>
         {photos.map((photo, index) => {
           const ratio = photo.width / photo.height;
           return (
             <li key={photo.id} style={{ "--ratio": ratio } as CSSProperties}>
               <a href={`/foto/${photo.id}`} onClick={(event) => handleClick(event, index)}>
-                <PhotoImage
-                  photo={photo}
-                  sizes={`(max-width: 640px) 94vw, ${Math.round(ratio * 380)}px`}
-                />
+                <span className={layout === "wall" ? "print gilt" : "print"} data-focus>
+                  <PhotoImage
+                    photo={photo}
+                    sizes={`(max-width: 640px) 94vw, ${Math.round(ratio * (layout === "wall" ? 560 : 380))}px`}
+                  />
+                </span>
                 {(photo.title || photo.location) && (
-                  <span className="grid-caption">{photo.title || photo.location}</span>
+                  <span className="print-label">
+                    {photo.title || photo.location}
+                    {layout === "wall" && photo.title && photo.location && (
+                      <small>{photo.location}</small>
+                    )}
+                  </span>
                 )}
               </a>
             </li>

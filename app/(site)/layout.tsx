@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { PointerLight } from "@/components/pointer-light";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { site } from "@/lib/site";
 
 // Altijd actueel: een nieuwe upload staat direct online.
@@ -17,6 +19,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <nav aria-label="Hoofdmenu">
           <Link href="/albums">Albums</Link>
           <Link href="/fotos">Alle foto’s</Link>
+          <ThemeToggle />
         </nav>
       </header>
       <main id="inhoud">{children}</main>
@@ -29,6 +32,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           <Link href="/admin">Beheer</Link>
         </div>
       </footer>
+      <PointerLight />
     </>
   );
 }

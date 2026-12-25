@@ -16,7 +16,7 @@ export async function getPhotoOfTheDay(): Promise<Photo | null> {
   return (data as Photo[])[0] ?? null;
 }
 
-export async function getAlbums(options: { featured?: boolean; withPhotos?: boolean } = {}) {
+export async function getAlbums(options: { featured?: boolean; withPhotos?: boolean; previews?: boolean } = {}) {
   let query = publicClient()
     .from("album_overview")
     .select("*")
@@ -26,7 +26,20 @@ export async function getAlbums(options: { featured?: boolean; withPhotos?: bool
   if (options.withPhotos) query = query.gt("photo_count", 0);
   const { data, error } = await query;
   check(error);
-  return data as Album[];
+  const albums = data as Album[];
+  if (!options.previews || albums.length === 0) return albums;
+
+  const { data: rows, error: previewError } = await publicClient()
+    .from("albums")
+    .select("id, photos!photos_album_id_fkey(thumb_path)")
+    .in("id", albums.map((album) => album.id))
+    .order("created_at", { referencedTable: "photos", ascending: false })
+    .limit(6, { referencedTable: "photos" });
+  check(previewError);
+  const previews = new Map(
+    (rows ?? []).map((row) => [row.id, row.photos.map((photo) => photo.thumb_path as string)]),
+  );
+  return albums.map((album) => ({ ...album, previews: previews.get(album.id) }));
 }
 
 export const getAlbum = cache(async (slug: string): Promise<Album | null> => {

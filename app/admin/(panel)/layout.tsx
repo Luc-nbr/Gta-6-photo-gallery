@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LogoutButton } from "@/components/admin/logout-button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { site } from "@/lib/site";
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
@@ -14,6 +15,7 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
           <Link href="/admin/albums">Albums</Link>
           <Link href="/admin/dagfoto">Foto van de dag</Link>
           <LogoutButton />
+          <ThemeToggle />
         </nav>
       </header>
       <main className="wrap page">{children}</main>
