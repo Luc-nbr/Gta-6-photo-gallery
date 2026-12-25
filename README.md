@@ -1,0 +1,49 @@
+# Leonida, een GTA 6-fotogalerij
+
+Next.js-site met Supabase voor database, inloggen en opslag van de foto's.
+
+- **Homepage**: foto van de dag, uitgelichte albums, favorieten en de nieuwste foto's
+- **Albums** en **Alle foto's**, met lightbox (pijltjestoetsen en vegen) en een deelbare pagina per foto
+- **Beheer** op `/admin`: meerdere foto's tegelijk uploaden, bewerken, verplaatsen en verwijderen, albums
+  maken, uitlichten en ordenen, en de foto van de dag inplannen
+
+## Installeren
+
+1. Maak een project op [supabase.com](https://supabase.com).
+2. Open daar de **SQL Editor**, plak de inhoud van
+   [`supabase/migrations/20261225000000_gallery.sql`](supabase/migrations/20261225000000_gallery.sql) en klik op **Run**.
+   Dit maakt de tabellen, de rechten en de opslagbucket `photos`.
+3. Maak jezelf aan bij **Authentication > Users > Add user** (met e-mailadres en wachtwoord) en maak dat account
+   beheerder in de SQL Editor:
+
+   ```sql
+   insert into public.admins
+   select id from auth.users where email = 'jij@voorbeeld.nl';
+   ```
+
+4. Kopieer `.env.example` naar `.env.local` en vul de project-URL en de publishable key in.
+5. Start de site:
+
+   ```bash
+   npm install
+   ```
+
+   ```bash
+   npm run dev
+   ```
+
+   Open http://localhost:3000 en log in op http://localhost:3000/admin.
+
+## Online zetten
+
+Importeer de repository in Vercel en vul dezelfde twee omgevingsvariabelen in. Verder is er niets nodig.
+
+## Goed om te weten
+
+- **Beveiliging** zit in de database: iedereen mag lezen, alleen accounts in `admins` mogen schrijven. Openbare
+  registratie heb je niet nodig; zet die uit bij de Auth-instellingen van Supabase.
+- **Formaten**: de browser maakt bij het uploaden een kleine (960 px) en een grote (2560 px) versie. Het originele
+  bestand bewaar je alleen als je dat aanvinkt.
+- **Foto van de dag**: plan hem in door een foto in het beheer te openen en een datum te kiezen. Zonder planning
+  loopt de site elke dag een foto verder. De dag wisselt om middernacht Nederlandse tijd.
+- **Naam en teksten** van de site staan in `lib/site.ts`, de kleuren bovenaan `app/globals.css`.
