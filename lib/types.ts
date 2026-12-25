@@ -35,3 +35,6 @@ export type Album = {
 
 /** Wat er voor een dag is ingepland op de fototafel. */
 export type PlannedDay = { day: string; photo: Photo | null; loose: number };
+
+/** Wat het beheer over de sleutel van Claude mag weten; de sleutel zelf wordt nergens bewaard. */
+export type ClaudeKeyInfo = { created_at: string; last_used_at: string | null };

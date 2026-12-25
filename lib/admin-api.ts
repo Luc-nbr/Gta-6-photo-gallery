@@ -16,9 +16,12 @@ function check(error: { message: string; code?: string } | null) {
   }
   // De kolom, tabel of functie bestaat nog niet.
   if (["PGRST202", "PGRST204", "PGRST205"].includes(error.code ?? "")) {
-    throw new Error(
-      `Je database mist een update. Voer ${/stor(y|ies)/.test(error.message) ? "20261227000000_verhalen.sql" : "20261226000000_albums_en_fototafel.sql"} uit in de SQL Editor van Supabase.`,
-    );
+    const file = /claude/.test(error.message)
+      ? "20261228000000_claude.sql"
+      : /stor(y|ies)/.test(error.message)
+        ? "20261227000000_verhalen.sql"
+        : "20261226000000_albums_en_fototafel.sql";
+    throw new Error(`Je database mist een update. Voer ${file} uit in de SQL Editor van Supabase.`);
   }
   throw new Error(error.message);
 }
@@ -247,4 +250,21 @@ export async function saveStory(albumId: string, story: Story) {
   }
   const { error: restError } = await rest;
   check(restError);
+}
+
+/** De nieuwe sleutel komt maar één keer langs; de database bewaart alleen een vingerafdruk. */
+export async function newClaudeKey() {
+  const { data, error } = await browserClient().rpc("new_claude_key");
+  check(error);
+  return data as string;
+}
+
+export async function deleteClaudeKey() {
+  const { data, error } = await browserClient()
+    .from("claude_keys")
+    .delete()
+    .eq("is_only", true)
+    .select("is_only");
+  check(error);
+  checkRows(data, 1);
 }

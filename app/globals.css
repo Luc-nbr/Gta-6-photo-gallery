@@ -1201,7 +1201,7 @@ a:hover > * > .seal,
 }
 .notice h1,
 .login h1,
-.page:has(.uploader, .rows, .admin-head, .daily-now) h1 {
+.page:has(.uploader, .rows, .admin-head, .daily-now, .claude-key) h1 {
   font-size: clamp(2.4rem, 5vw, 3.8rem);
 }
 .notice p {
@@ -1578,6 +1578,36 @@ progress::-moz-progress-bar {
 }
 .grip:active {
   cursor: grabbing;
+}
+
+.claude-key {
+  margin-top: 40px;
+  display: grid;
+  gap: 44px;
+  max-width: 720px;
+}
+.claude-key h2 {
+  margin-bottom: 14px;
+  font-size: 2.2rem;
+}
+.claude-key li {
+  margin-bottom: 10px;
+}
+.claude-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+.copy-field {
+  display: flex;
+  align-items: end;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+.copy-field label {
+  flex: 1;
+  min-width: 0;
 }
 
 .story-link {

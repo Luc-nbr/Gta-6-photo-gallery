@@ -18,3 +18,11 @@ export function formatDate(timestamp: string) {
     timeZone: site.timeZone,
   }).format(new Date(timestamp));
 }
+
+export function formatMoment(timestamp: string) {
+  return new Intl.DateTimeFormat("nl-NL", {
+    dateStyle: "long",
+    timeStyle: "short",
+    timeZone: site.timeZone,
+  }).format(new Date(timestamp));
+}

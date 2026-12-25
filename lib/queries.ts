@@ -3,7 +3,7 @@ import { today } from "./dates";
 import { site, TABLE_PHOTOS } from "./site";
 import { STORY_COLUMNS, toStory, type Story } from "./story";
 import { publicClient, sessionClient } from "./supabase/server";
-import type { Album, Photo, PlannedDay } from "./types";
+import type { Album, ClaudeKeyInfo, Photo, PlannedDay } from "./types";
 
 function check(error: { message: string } | null) {
   if (error) throw new Error(`Supabase: ${error.message}`);
@@ -101,6 +101,20 @@ export async function getStoryDraft(albumId: string) {
   if (story.error?.code !== "PGRST205") check(story.error);
   if (!album.data) return null;
   return { album: album.data as Album, story: story.data ? toStory(story.data) : null };
+}
+
+/** Voor het beheer: is er een sleutel voor Claude, en wanneer is die gebruikt? */
+export async function getClaudeKey(): Promise<ClaudeKeyInfo | null> {
+  const { data, error } = await (
+    await sessionClient()
+  )
+    .from("claude_keys")
+    .select("created_at, last_used_at")
+    .maybeSingle();
+  // De database-update is nog niet uitgevoerd; een sleutel maken legt dan uit wat er mist.
+  if (error?.code === "PGRST205") return null;
+  check(error);
+  return data;
 }
 
 export const getPhoto = cache(

@@ -14,6 +14,7 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
           <Link href="/admin">Foto’s</Link>
           <Link href="/admin/albums">Albums</Link>
           <Link href="/admin/dagfoto">Foto van de dag</Link>
+          <Link href="/admin/claude">Claude</Link>
           <LogoutButton />
           <ThemeToggle />
         </nav>
