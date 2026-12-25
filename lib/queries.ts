@@ -1,7 +1,8 @@
 import { cache } from "react";
 import { today } from "./dates";
 import { site, TABLE_PHOTOS } from "./site";
-import { publicClient } from "./supabase/server";
+import { STORY_COLUMNS, toStory, type Story } from "./story";
+import { publicClient, sessionClient } from "./supabase/server";
 import type { Album, Photo, PlannedDay } from "./types";
 
 function check(error: { message: string } | null) {
@@ -68,6 +69,39 @@ export const getAlbum = cache(async (slug: string): Promise<Album | null> => {
   check(error);
   return data as Album | null;
 });
+
+/** Het verhaal bij een album; null als er geen is of als het nog niet live staat. */
+export const getStory = cache(async (albumId: string): Promise<Story | null> => {
+  const { data, error } = await publicClient()
+    .from("stories")
+    .select(STORY_COLUMNS)
+    .eq("album_id", albumId)
+    .order("position", { referencedTable: "story_scenes" })
+    .maybeSingle();
+  // De database-update voor verhalen is nog niet uitgevoerd.
+  if (error?.code === "PGRST205") return null;
+  check(error);
+  return data && data.story_scenes.length > 0 ? toStory(data) : null;
+});
+
+/** Voor het beheer: ook een verhaal dat nog niet live staat. */
+export async function getStoryDraft(albumId: string) {
+  if (!UUID.test(albumId)) return null;
+  const supabase = await sessionClient();
+  const [album, story] = await Promise.all([
+    supabase.from("album_overview").select("*").eq("id", albumId).maybeSingle(),
+    supabase
+      .from("stories")
+      .select(STORY_COLUMNS)
+      .eq("album_id", albumId)
+      .order("position", { referencedTable: "story_scenes" })
+      .maybeSingle(),
+  ]);
+  check(album.error);
+  if (story.error?.code !== "PGRST205") check(story.error);
+  if (!album.data) return null;
+  return { album: album.data as Album, story: story.data ? toStory(story.data) : null };
+}
 
 export const getPhoto = cache(
   async (

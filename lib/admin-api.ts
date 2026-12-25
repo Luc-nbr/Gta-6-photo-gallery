@@ -1,5 +1,6 @@
 import { BUCKET, photoFiles } from "./photo";
 import { processImage } from "./process-image";
+import { STORY_PHOTO, type Story, type StoryPhoto } from "./story";
 import { browserClient } from "./supabase/client";
 import type { Album, Photo } from "./types";
 
@@ -16,7 +17,7 @@ function check(error: { message: string; code?: string } | null) {
   // De kolom, tabel of functie bestaat nog niet.
   if (["PGRST202", "PGRST204", "PGRST205"].includes(error.code ?? "")) {
     throw new Error(
-      "Je database mist de nieuwste update. Voer 20261226000000_albums_en_fototafel.sql uit in de SQL Editor van Supabase.",
+      `Je database mist een update. Voer ${/stor(y|ies)/.test(error.message) ? "20261227000000_verhalen.sql" : "20261226000000_albums_en_fototafel.sql"} uit in de SQL Editor van Supabase.`,
     );
   }
   throw new Error(error.message);
@@ -125,11 +126,11 @@ function slugify(title: string) {
 type AlbumValues = Pick<Album, "title" | "description" | "is_featured" | "font">;
 
 export const PICK_PAGE = 48;
-export type PickPhoto = Pick<Photo, "id" | "title" | "thumb_path">;
+export type PickPhoto = StoryPhoto;
 
 /** Foto's om uit te kiezen, nieuwste eerst; zonder album de hele galerij. */
 export async function getPickPhotos(albumId: string | undefined, from: number) {
-  let query = browserClient().from("photos").select("id, title, thumb_path");
+  let query = browserClient().from("photos").select(STORY_PHOTO);
   if (albumId) query = query.eq("album_id", albumId);
   const { data, error } = await query
     .order("created_at", { ascending: false })
@@ -183,12 +184,12 @@ export async function getDayPlan(day: string): Promise<DayPlan> {
   const [big, loose] = await Promise.all([
     supabase
       .from("daily_photos")
-      .select("photo:photos!inner(id, title, thumb_path)")
+      .select(`photo:photos!inner(${STORY_PHOTO})`)
       .eq("day", day)
       .maybeSingle(),
     supabase
       .from("daily_table")
-      .select("photo:photos!inner(id, title, thumb_path)")
+      .select(`photo:photos!inner(${STORY_PHOTO})`)
       .eq("day", day)
       .order("position"),
   ]);
@@ -221,4 +222,29 @@ export async function saveDayPlan(day: string, plan: DayPlan) {
     const { error } = await supabase.from("daily_photos").delete().eq("day", day);
     check(error);
   }
+}
+
+export async function saveStory(albumId: string, story: Story) {
+  const supabase = browserClient();
+  const { scenes, ...values } = story;
+  const { error } = await supabase.from("stories").upsert({ album_id: albumId, ...values });
+  check(error);
+  if (scenes.length > 0) {
+    const { error: scenesError } = await supabase.from("story_scenes").upsert(
+      scenes.map((scene, position) => ({
+        album_id: albumId,
+        photo_id: scene.photo.id,
+        position,
+        heading: scene.heading.trim(),
+        body: scene.body.trim(),
+      })),
+    );
+    check(scenesError);
+  }
+  let rest = supabase.from("story_scenes").delete().eq("album_id", albumId);
+  if (scenes.length > 0) {
+    rest = rest.not("photo_id", "in", `(${scenes.map((scene) => scene.photo.id).join(",")})`);
+  }
+  const { error: restError } = await rest;
+  check(restError);
 }

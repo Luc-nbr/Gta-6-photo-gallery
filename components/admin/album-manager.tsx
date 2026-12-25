@@ -100,6 +100,12 @@ export function AlbumManager({ albums: saved }: { albums: Album[] }) {
               >
                 Omlaag
               </button>
+              <Link
+                href={`/admin/albums/${album.id}/verhaal`}
+                aria-label={`Verhaal van ${album.title}`}
+              >
+                Verhaal
+              </Link>
               <button
                 type="button"
                 className="text-button"

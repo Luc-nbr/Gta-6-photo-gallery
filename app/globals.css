@@ -1580,6 +1580,64 @@ progress::-moz-progress-bar {
   cursor: grabbing;
 }
 
+.story-link {
+  margin-top: 26px;
+}
+.story-editor {
+  gap: 34px;
+}
+.story-basics {
+  display: grid;
+  gap: 18px;
+  max-width: 720px;
+}
+.theme-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+.theme-choices label {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: 4px;
+  min-height: 124px;
+  padding: 14px 16px;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.theme-choices strong {
+  font: 400 1.35rem/1.15 var(--display);
+}
+.story-editor h2 {
+  font-size: 2.2rem;
+}
+.theme-choices small {
+  color: inherit;
+  font-size: 0.95rem;
+}
+.scene-fields {
+  display: grid;
+  flex: 1 1 260px;
+  gap: 8px;
+  min-width: 0;
+}
+.story-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding-block: 14px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.story-foot p {
+  margin: 0;
+}
+
 .album-editor {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1668,7 +1726,7 @@ progress::-moz-progress-bar {
   aspect-ratio: 3 / 2;
   object-fit: cover;
 }
-:is(.font-choices, .cover-choices) input {
+:is(.font-choices, .cover-choices, .theme-choices) input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1677,11 +1735,11 @@ progress::-moz-progress-bar {
   opacity: 0;
   cursor: pointer;
 }
-:is(.font-choices, .cover-choices) label:has(:checked) {
+:is(.font-choices, .cover-choices, .theme-choices) label:has(:checked) {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
 }
-:is(.font-choices, .cover-choices) label:has(:focus-visible) {
+:is(.font-choices, .cover-choices, .theme-choices) label:has(:focus-visible) {
   box-shadow: 0 0 0 9px color-mix(in srgb, var(--gold) 45%, transparent);
 }
 /* Wat je met de Tab-toets bereikt, mag niet achter de vaste balk verdwijnen. */

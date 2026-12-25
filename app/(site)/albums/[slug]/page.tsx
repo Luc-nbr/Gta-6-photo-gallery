@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DevelopStage } from "@/components/develop-stage";
 import { Letters } from "@/components/letters";
@@ -6,7 +7,7 @@ import { Pager } from "@/components/pager";
 import { PhotoGrid } from "@/components/photo-grid";
 import { fontStyle } from "@/lib/fonts";
 import { photoUrl } from "@/lib/photo";
-import { getAlbum, getPhotoPage, pageNumber } from "@/lib/queries";
+import { getAlbum, getPhotoPage, getStory, pageNumber } from "@/lib/queries";
 
 export async function generateMetadata({ params }: PageProps<"/albums/[slug]">): Promise<Metadata> {
   const album = await getAlbum((await params).slug);
@@ -25,7 +26,10 @@ export default async function AlbumPage({ params, searchParams }: PageProps<"/al
   const album = await getAlbum((await params).slug);
   if (!album) notFound();
   const page = pageNumber((await searchParams).pagina);
-  const { photos, pages } = await getPhotoPage(page, album.id);
+  const [{ photos, pages }, story] = await Promise.all([
+    getPhotoPage(page, album.id),
+    getStory(album.id),
+  ]);
 
   return (
     <div className="wrap">
@@ -46,6 +50,11 @@ export default async function AlbumPage({ params, searchParams }: PageProps<"/al
           <Letters text={album.title} />
         </h1>
         {album.description && <p className="lead">{album.description}</p>}
+        {story && (
+          <Link href={`/albums/${album.slug}/verhaal`} className="tape story-link">
+            Speel het verhaal af
+          </Link>
+        )}
       </header>
       <PhotoGrid key={page} photos={photos} />
       <Pager page={page} pages={pages} path={`/albums/${album.slug}`} />
