@@ -21,6 +21,8 @@ export type Album = {
   description: string;
   cover_photo_id: string | null;
   is_featured: boolean;
+  /** Een id uit lib/fonts.ts; ontbreekt zolang die migratie niet is uitgevoerd. */
+  font?: string;
   sort_order: number;
   created_at: string;
   photo_count: number;
@@ -31,4 +33,5 @@ export type Album = {
   previews?: string[];
 };
 
-export type DailyPhoto = { day: string; photo: Photo };
+/** Wat er voor een dag is ingepland op de fototafel. */
+export type PlannedDay = { day: string; photo: Photo | null; loose: number };

@@ -17,12 +17,16 @@ type Body = {
   vy: number;
   spin: number;
   /** Alleen gezet zolang een foto ergens naartoe zweeft (na "gooi door elkaar"). */
-  goal: { x: number; y: number; turn: number } | null;
+  goal: Spot | null;
+  /** Net losgelaten: kijk straks of hij niet op de titel is beland. */
+  landing: boolean;
 };
 
-/** Een willekeurige plek waarbij de foto (bijna) helemaal op tafel ligt. */
-function between(room: number, size: number) {
-  const margin = Math.min(room / 2, size * 0.46);
+type Spot = { x: number; y: number; turn: number };
+
+/** Een willekeurige plek; `inside` bepaalt welk deel van de foto minstens op tafel ligt. */
+function between(room: number, size: number, inside: number) {
+  const margin = Math.min(room / 2, size * inside);
   return margin + Math.random() * (room - 2 * margin);
 }
 
@@ -48,6 +52,7 @@ export function PhotoTable({ photos, day }: { photos: Photo[]; day: string }) {
       vy: 0,
       spin: 0,
       goal: null,
+      landing: false,
     }));
     let top = photos.length + 1;
     let raf = 0;
@@ -68,6 +73,62 @@ export function PhotoTable({ photos, day }: { photos: Photo[]; day: string }) {
         top: h * 0.2 - print.offsetTop,
         bottom: surface.clientHeight - h * 0.2 - print.offsetTop,
       };
+    }
+
+    /** Welk deel van een woord uit de titel een foto op die plek zou bedekken (het ergste woord). */
+    function covers(index: number, spot: Spot, words: DOMRect[]) {
+      const print = prints.current[index];
+      if (!print || !surface) return 0;
+      const box = surface.getBoundingClientRect();
+      const angle = ((chance(photos[index].id, 1) * (index ? 13 : 3) + spot.turn) * Math.PI) / 180;
+      const sin = Math.abs(Math.sin(angle));
+      const cos = Math.abs(Math.cos(angle));
+      const halfW = (print.offsetWidth * cos + print.offsetHeight * sin) / 2;
+      const halfH = (print.offsetWidth * sin + print.offsetHeight * cos) / 2;
+      const x = box.left + print.offsetLeft + spot.x;
+      const y = box.top + print.offsetTop + spot.y;
+      return Math.max(
+        0,
+        ...words.map((word) => {
+          const w = Math.min(x + halfW, word.right) - Math.max(x - halfW, word.left);
+          const h = Math.min(y + halfH, word.bottom) - Math.max(y - halfH, word.top);
+          return w > 0 && h > 0 ? (w * h) / (word.width * word.height) : 0;
+        }),
+      );
+    }
+    function titleWords() {
+      return Array.from(surface!.querySelectorAll("h1 .word"), (word) =>
+        word.getBoundingClientRect(),
+      );
+    }
+
+    /** Ligt een neergegooide foto op de titel, dan glijdt hij naar de dichtstbijzijnde vrije plek. */
+    function clearTitle(index: number) {
+      const body = bodies.current[index];
+      const edge = limits(index);
+      const words = titleWords();
+      if (!edge || covers(index, body, words) <= 0.12) return;
+      let best: Spot | null = null;
+      let bestScore = Infinity;
+      for (let i = 0; i <= 16; i++) {
+        for (let j = 0; j <= 16; j++) {
+          const spot = {
+            x: edge.left + ((edge.right - edge.left) * i) / 16,
+            y: edge.top + ((edge.bottom - edge.top) * j) / 16,
+            turn: index === 0 ? 0 : body.turn,
+          };
+          // Vrij blijven weegt het zwaarst, daarna telt de afstand.
+          const score =
+            Math.max(0, covers(index, spot, words) - 0.04) * 1e5 +
+            Math.hypot(spot.x - body.x, spot.y - body.y);
+          if (score < bestScore) {
+            best = spot;
+            bestScore = score;
+          }
+        }
+      }
+      if (calm) Object.assign(body, best);
+      else body.goal = best;
     }
 
     function tick(now: number) {
@@ -112,6 +173,10 @@ export function PhotoTable({ photos, day }: { photos: Photo[]; day: string }) {
           }
         }
         body.turn += body.spin * step;
+        if (body.landing && !isHeld && Math.hypot(body.vx, body.vy) < 0.8) {
+          body.landing = false;
+          clearTitle(index);
+        }
         if (isHeld) body.spin *= 0.85 ** step;
         print.style.setProperty("--x", `${body.x}px`);
         print.style.setProperty("--y", `${body.y}px`);
@@ -145,6 +210,7 @@ export function PhotoTable({ photos, day }: { photos: Photo[]; day: string }) {
       start = { x: event.clientX, y: event.clientY };
       const body = bodies.current[index];
       body.goal = null;
+      body.landing = false;
       body.vx = body.vy = 0;
     }
     function move(event: PointerEvent) {
@@ -172,6 +238,7 @@ export function PhotoTable({ photos, day }: { photos: Photo[]; day: string }) {
       prints.current[held.index]?.removeAttribute("data-held");
       // Stilgehouden voor het loslaten: neerleggen in plaats van gooien.
       if (calm || event.timeStamp - held.at > 90) body.vx = body.vy = body.spin = 0;
+      body.landing = dragged.current;
       held = null;
       wake();
     }
@@ -190,14 +257,42 @@ export function PhotoTable({ photos, day }: { photos: Photo[]; day: string }) {
     const noDrag = (event: Event) => event.preventDefault();
 
     shuffleRef.current = () => {
+      const words = titleWords();
+      const placed: { x: number; y: number; w: number; h: number }[] = [];
       bodies.current.forEach((body, index) => {
         const print = prints.current[index];
         if (!print) return;
-        const goal = {
-          x: between(surface.clientWidth, print.offsetWidth) - print.offsetLeft,
-          y: between(surface.clientHeight, print.offsetHeight) - print.offsetTop,
-          turn: (Math.random() - 0.5) * 34,
-        };
+        // Een aantal plekken proberen en de beste houden: de titel blijft leesbaar en de
+        // foto van de dag verdwijnt niet onder de rest.
+        let goal: Spot = { x: 0, y: 0, turn: 0 };
+        let least = Infinity;
+        const room = index === 0 ? 0.46 : 0.3;
+        for (let attempt = 0; attempt < 90 && least > 0.05; attempt++) {
+          const spot = {
+            x: between(surface.clientWidth, print.offsetWidth, room) - print.offsetLeft,
+            y: between(surface.clientHeight, print.offsetHeight, room) - print.offsetTop,
+            turn: (Math.random() - 0.5) * (index === 0 ? 10 : 34),
+          };
+          const x = print.offsetLeft + spot.x;
+          const y = print.offsetTop + spot.y;
+          const hidden = placed.reduce((sum, other) => {
+            const w = (print.offsetWidth + other.w) / 2 - Math.abs(x - other.x);
+            const h = (print.offsetHeight + other.h) / 2 - Math.abs(y - other.y);
+            return w > 0 && h > 0 ? sum + (w * h) / (print.offsetWidth * print.offsetHeight) : sum;
+          }, 0);
+          const score = covers(index, spot, words) * 10 + Math.max(0, hidden - 0.25);
+          if (score < least) {
+            goal = spot;
+            least = score;
+          }
+        }
+        placed.push({
+          x: print.offsetLeft + goal.x,
+          y: print.offsetTop + goal.y,
+          w: print.offsetWidth,
+          h: print.offsetHeight,
+        });
+        body.landing = false;
         if (calm) Object.assign(body, goal);
         else body.goal = goal;
         print.style.zIndex = String(++top);

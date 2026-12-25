@@ -1,8 +1,8 @@
 import { cache } from "react";
 import { today } from "./dates";
-import { site } from "./site";
+import { site, TABLE_PHOTOS } from "./site";
 import { publicClient } from "./supabase/server";
-import type { Album, DailyPhoto, Photo } from "./types";
+import type { Album, Photo, PlannedDay } from "./types";
 
 function check(error: { message: string } | null) {
   if (error) throw new Error(`Supabase: ${error.message}`);
@@ -14,6 +14,18 @@ export async function getPhotoOfTheDay(): Promise<Photo | null> {
   const { data, error } = await publicClient().rpc("photo_of_the_day", { for_day: today() });
   check(error);
   return (data as Photo[])[0] ?? null;
+}
+
+/** De losse foto's op de fototafel: elke dag een ander groepje, of wat de beheerder koos. */
+export async function getTablePhotos(): Promise<Photo[]> {
+  const { data, error } = await publicClient().rpc("table_photos", {
+    for_day: today(),
+    amount: TABLE_PHOTOS,
+  });
+  // De database-update is nog niet uitgevoerd: neem zolang de nieuwste.
+  if (error?.code === "PGRST202") return getLatestPhotos(TABLE_PHOTOS + 1);
+  check(error);
+  return data as Photo[];
 }
 
 export async function getAlbums(
@@ -118,15 +130,24 @@ export async function getPhotoPage(page: number, album?: string) {
   return { photos: data as Photo[], total, pages };
 }
 
-/** Ingeplande foto's van de dag, vanaf vandaag. */
-export async function getPlannedPhotos() {
-  const { data, error } = await publicClient()
-    .from("daily_photos")
-    .select("day, photo:photos!inner(*)")
-    .gte("day", today())
-    .order("day");
-  check(error);
-  return data as unknown as DailyPhoto[];
+/** Dagen vanaf vandaag waarvoor de beheerder zelf iets koos. */
+export async function getPlannedDays(): Promise<PlannedDay[]> {
+  const supabase = publicClient();
+  const [big, loose] = await Promise.all([
+    supabase.from("daily_photos").select("day, photo:photos!inner(*)").gte("day", today()),
+    supabase.from("daily_table").select("day").gte("day", today()),
+  ]);
+  check(big.error);
+  if (loose.error?.code !== "PGRST205") check(loose.error);
+  const days = new Map<string, PlannedDay>();
+  for (const row of big.data as unknown as { day: string; photo: Photo }[]) {
+    days.set(row.day, { ...row, loose: 0 });
+  }
+  for (const { day } of loose.data ?? []) {
+    const plan = days.get(day) ?? { day, photo: null, loose: 0 };
+    days.set(day, { ...plan, loose: plan.loose + 1 });
+  }
+  return [...days.values()].sort((a, b) => a.day.localeCompare(b.day));
 }
 
 export function pageNumber(value: string | string[] | undefined) {

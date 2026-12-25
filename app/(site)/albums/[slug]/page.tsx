@@ -4,6 +4,7 @@ import { DevelopStage } from "@/components/develop-stage";
 import { Letters } from "@/components/letters";
 import { Pager } from "@/components/pager";
 import { PhotoGrid } from "@/components/photo-grid";
+import { fontStyle } from "@/lib/fonts";
 import { photoUrl } from "@/lib/photo";
 import { getAlbum, getPhotoPage, pageNumber } from "@/lib/queries";
 
@@ -41,7 +42,7 @@ export default async function AlbumPage({ params, searchParams }: PageProps<"/al
             </span>
           </div>
         )}
-        <h1>
+        <h1 className="album-type" style={fontStyle(album.font)}>
           <Letters text={album.title} />
         </h1>
         {album.description && <p className="lead">{album.description}</p>}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { fontStyle } from "@/lib/fonts";
 import { photoUrl } from "@/lib/photo";
 import { chance } from "@/lib/playful";
 import type { Album } from "@/lib/types";
@@ -51,7 +52,9 @@ export function AlbumPiles({ albums }: { albums: Album[] }) {
                   <span className="sr-only"> {album.photo_count === 1 ? "foto" : "foto’s"}</span>
                 </span>
               </span>
-              <span className="pile-title">{album.title}</span>
+              <span className="pile-title album-type" style={fontStyle(album.font)}>
+                {album.title}
+              </span>
               {album.description && <span className="pile-text">{album.description}</span>}
             </Link>
           </li>

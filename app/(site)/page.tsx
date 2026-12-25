@@ -5,12 +5,19 @@ import { PhotoGrid } from "@/components/photo-grid";
 import { PhotoTable } from "@/components/photo-table";
 import { SlideWheel } from "@/components/slide-wheel";
 import { formatDay, today } from "@/lib/dates";
-import { getAlbums, getFeaturedPhotos, getLatestPhotos, getPhotoOfTheDay } from "@/lib/queries";
-import { site } from "@/lib/site";
+import {
+  getAlbums,
+  getFeaturedPhotos,
+  getLatestPhotos,
+  getPhotoOfTheDay,
+  getTablePhotos,
+} from "@/lib/queries";
+import { site, TABLE_PHOTOS } from "@/lib/site";
 
 export default async function HomePage() {
-  const [daily, albums, favourites, latest] = await Promise.all([
+  const [daily, table, albums, favourites, latest] = await Promise.all([
     getPhotoOfTheDay(),
+    getTablePhotos(),
     getAlbums({ featured: true, withPhotos: true, previews: true }),
     getFeaturedPhotos(12),
     getLatestPhotos(15),
@@ -28,14 +35,11 @@ export default async function HomePage() {
     );
   }
 
-  // Bovenop ligt de foto van de dag, eromheen je favorieten en wat er nieuw is.
-  const loose = [daily, ...favourites, ...latest].filter(
-    (photo, index, all) => all.findIndex((other) => other.id === photo.id) === index,
-  );
+  const loose = table.filter((photo) => photo.id !== daily.id).slice(0, TABLE_PHOTOS);
   return (
     <>
       <PhotoTable
-        photos={loose.slice(0, 8)}
+        photos={[daily, ...loose]}
         day={formatDay(today(), { day: "numeric", month: "short" }).replace(".", "")}
       />
 

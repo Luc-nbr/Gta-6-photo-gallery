@@ -13,6 +13,12 @@ function check(error: { message: string; code?: string } | null) {
   if (error.code === "42501" || /row-level security/i.test(error.message)) {
     throw new Error("Je bent niet (meer) ingelogd als beheerder. Log opnieuw in.");
   }
+  // De kolom, tabel of functie bestaat nog niet.
+  if (["PGRST202", "PGRST204", "PGRST205"].includes(error.code ?? "")) {
+    throw new Error(
+      "Je database mist de nieuwste update. Voer 20261226000000_albums_en_fototafel.sql uit in de SQL Editor van Supabase.",
+    );
+  }
   throw new Error(error.message);
 }
 
@@ -116,7 +122,22 @@ function slugify(title: string) {
   );
 }
 
-type AlbumValues = Pick<Album, "title" | "description" | "is_featured">;
+type AlbumValues = Pick<Album, "title" | "description" | "is_featured" | "font">;
+
+export const PICK_PAGE = 48;
+export type PickPhoto = Pick<Photo, "id" | "title" | "thumb_path">;
+
+/** Foto's om uit te kiezen, nieuwste eerst; zonder album de hele galerij. */
+export async function getPickPhotos(albumId: string | undefined, from: number) {
+  let query = browserClient().from("photos").select("id, title, thumb_path");
+  if (albumId) query = query.eq("album_id", albumId);
+  const { data, error } = await query
+    .order("created_at", { ascending: false })
+    .order("id")
+    .range(from, from + PICK_PAGE - 1);
+  check(error);
+  return (data ?? []) as PickPhoto[];
+}
 
 export async function createAlbum(values: AlbumValues) {
   const supabase = browserClient();
@@ -154,12 +175,50 @@ export async function planDailyPhoto(day: string, photoId: string) {
   check(error);
 }
 
-export async function unplanDailyPhoto(day: string) {
-  const { data, error } = await browserClient()
-    .from("daily_photos")
-    .delete()
-    .eq("day", day)
-    .select("day");
-  check(error);
-  checkRows(data, 1);
+export type DayPlan = { big: PickPhoto | null; loose: PickPhoto[] };
+
+/** Wat de beheerder voor een dag koos; leeg betekent dat de site zelf kiest. */
+export async function getDayPlan(day: string): Promise<DayPlan> {
+  const supabase = browserClient();
+  const [big, loose] = await Promise.all([
+    supabase
+      .from("daily_photos")
+      .select("photo:photos!inner(id, title, thumb_path)")
+      .eq("day", day)
+      .maybeSingle(),
+    supabase
+      .from("daily_table")
+      .select("photo:photos!inner(id, title, thumb_path)")
+      .eq("day", day)
+      .order("position"),
+  ]);
+  check(big.error);
+  // Zonder de database-update is er nog niets gekozen; opslaan legt dan uit wat er mist.
+  if (loose.error?.code !== "PGRST205") check(loose.error);
+  return {
+    big: (big.data?.photo as unknown as PickPhoto) ?? null,
+    loose: (loose.data ?? []).map((row) => row.photo as unknown as PickPhoto),
+  };
+}
+
+export async function saveDayPlan(day: string, plan: DayPlan) {
+  const supabase = browserClient();
+  if (plan.loose.length > 0) {
+    const { error } = await supabase
+      .from("daily_table")
+      .upsert(plan.loose.map((photo, position) => ({ day, photo_id: photo.id, position })));
+    check(error);
+  }
+  let rest = supabase.from("daily_table").delete().eq("day", day);
+  if (plan.loose.length > 0) {
+    rest = rest.not("photo_id", "in", `(${plan.loose.map((photo) => photo.id).join(",")})`);
+  }
+  const { error: restError } = await rest;
+  if (plan.loose.length > 0 || restError?.code !== "PGRST205") check(restError);
+
+  if (plan.big) await planDailyPhoto(day, plan.big.id);
+  else {
+    const { error } = await supabase.from("daily_photos").delete().eq("day", day);
+    check(error);
+  }
 }

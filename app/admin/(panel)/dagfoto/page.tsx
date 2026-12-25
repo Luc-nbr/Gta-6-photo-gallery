@@ -1,17 +1,18 @@
-import { DailyList } from "@/components/admin/daily-list";
+import { DayPlanner } from "@/components/admin/day-planner";
+import { today } from "@/lib/dates";
 import { photoAlt, photoUrl } from "@/lib/photo";
-import { getPhotoOfTheDay, getPlannedPhotos } from "@/lib/queries";
+import { getPhotoOfTheDay, getPlannedDays } from "@/lib/queries";
 import { requireAdmin } from "@/lib/supabase/server";
 
 export default async function AdminDailyPage() {
   await requireAdmin();
-  const [current, planned] = await Promise.all([getPhotoOfTheDay(), getPlannedPhotos()]);
+  const [current, planned] = await Promise.all([getPhotoOfTheDay(), getPlannedDays()]);
   return (
     <>
       <h1>Foto van de dag</h1>
       <p className="lead">
-        Plan een foto in door hem bij Foto’s te openen en een datum te kiezen. Op dagen zonder
-        planning kiest de site er zelf een.
+        Elke dag liggen er vanzelf andere foto’s op tafel. Wil je zelf kiezen? Pak een dag en leg
+        neer wat je wilt; de lege plekken vult de site.
       </p>
       {current && (
         <figure className="daily-now">
@@ -25,9 +26,7 @@ export default async function AdminDailyPage() {
           <figcaption>Nu op de homepage: {current.title || "zonder titel"}</figcaption>
         </figure>
       )}
-      <h2>Ingepland</h2>
-      {planned.length === 0 && <p className="hint">Er is nog niets ingepland.</p>}
-      <DailyList planned={planned} />
+      <DayPlanner today={today()} planned={planned} />
     </>
   );
 }

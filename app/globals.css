@@ -258,7 +258,7 @@ a:hover > * > .seal,
   white-space: nowrap;
 }
 .word:not(:last-child) {
-  margin-right: 0.24em;
+  margin-right: calc(0.24em / var(--album-scale, 1));
 }
 .word > span {
   display: inline-block;
@@ -666,7 +666,8 @@ a:hover > * > .seal,
 .pile-title {
   display: block;
   color: var(--title);
-  font: 400 clamp(2.2rem, 4.4vw, 4.2rem) / 1 var(--display);
+  --size: clamp(2.2rem, 4.4vw, 4.2rem);
+  line-height: 1;
   overflow-wrap: anywhere;
 }
 .pile-text {
@@ -675,6 +676,13 @@ a:hover > * > .seal,
   padding-top: 8px;
   color: var(--soft);
   font-size: 1.15rem;
+}
+
+/* Titels in het lettertype van het album; zie lib/fonts.ts. */
+.album-type.album-type {
+  font-family: var(--album-font, var(--display)), var(--display);
+  font-size: calc(var(--size, 1.5rem) * var(--album-scale, 1));
+  font-weight: 400;
 }
 
 /* ----------------------------------------------------------- diacarrousel */
@@ -895,7 +903,7 @@ a:hover > * > .seal,
   position: relative;
   max-width: 100%;
   margin-top: -0.62em;
-  font-size: clamp(3.4rem, 13vw, 12.5rem);
+  --size: clamp(3.4rem, 13vw, 12.5rem);
   line-height: 0.88;
   overflow-wrap: anywhere;
   paint-order: stroke;
@@ -1262,7 +1270,7 @@ label {
   display: grid;
   gap: 6px;
 }
-input:not([type="checkbox"]),
+input:not([type="checkbox"], [type="radio"]),
 select,
 textarea {
   width: 100%;
@@ -1316,7 +1324,7 @@ textarea {
   background: light-dark(#ffffff, #191610);
   color: var(--ink);
 }
-.modal:not(:has(.editor)) {
+.modal:not(:has(.editor, .album-editor)) {
   max-width: 520px;
 }
 .modal::backdrop {
@@ -1537,12 +1545,241 @@ progress::-moz-progress-bar {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.row-text strong {
+  color: var(--title);
+  line-height: 1.25;
+}
+.sortable li {
+  position: relative;
+  background: var(--bg);
+}
+.sortable[data-sorting] li:not([data-dragging]) {
+  transition: transform 0.35s var(--spring);
+}
+.sortable li[data-dragging] {
+  z-index: 2;
+  box-shadow: 0 10px 34px rgb(0 0 0 / 0.35);
+}
+.grip {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 70px;
+  margin-right: -14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  cursor: grab;
+  touch-action: none;
+}
+.grip:hover {
+  color: var(--gold);
+}
+.grip:active {
+  cursor: grabbing;
+}
+
+.album-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px 32px;
+}
+.album-editor > :is(.choices, .album-editor-foot) {
+  grid-column: 1 / -1;
+}
+.album-sample {
+  min-width: 0;
+  align-self: center;
+}
+.album-sample .paper {
+  --rim: 8px;
+  display: block;
+  width: 92%;
+  margin-left: auto;
+  aspect-ratio: 3 / 2;
+  rotate: 1.6deg;
+}
+.album-sample img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.album-sample-title {
+  --size: 3rem;
+  position: relative;
+  display: block;
+  margin-top: -0.62em;
+  color: var(--title);
+  line-height: 1;
+  overflow-wrap: anywhere;
+  paint-order: stroke;
+  -webkit-text-stroke: 0.12em light-dark(#ffffff, #191610);
+}
+.choices {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choices legend {
+  margin-bottom: 10px;
+  padding: 0;
+}
+.font-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 10px;
+}
+.font-choices label {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  align-content: space-between;
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--panel);
+  cursor: pointer;
+}
+.font-choices .album-type {
+  --size: 1.7rem;
+  overflow: hidden;
+  color: var(--title);
+  line-height: 2.5rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.font-choices small {
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+.cover-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(30%, 130px), 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.cover-choices label {
+  position: relative;
+  cursor: pointer;
+}
+.cover-choices img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+:is(.font-choices, .cover-choices) input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+:is(.font-choices, .cover-choices) label:has(:checked) {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+:is(.font-choices, .cover-choices) label:has(:focus-visible) {
+  box-shadow: 0 0 0 9px color-mix(in srgb, var(--gold) 45%, transparent);
+}
+/* Wat je met de Tab-toets bereikt, mag niet achter de vaste balk verdwijnen. */
+.modal:has(.album-editor) {
+  scroll-padding-bottom: 110px;
+}
+.album-editor-foot {
+  position: sticky;
+  bottom: calc(clamp(18px, 3vw, 36px) * -1);
+  z-index: 1;
+  padding-block: 14px;
+  background: light-dark(#ffffff, #191610);
+}
+@media (max-width: 760px) {
+  .album-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .sortable li {
+    gap: 8px 16px;
+  }
+  .sortable li > img,
+  .sortable .row-empty {
+    width: 84px;
+    height: 56px;
+  }
+  .sortable .row-text {
+    flex-basis: 130px;
+  }
+  .sortable .grip {
+    width: 36px;
+    margin: 0 -8px 0 -10px;
+  }
+}
 .row-actions {
   display: flex;
   gap: 18px;
 }
+.day-plan {
+  max-width: 900px;
+  margin: 28px 0 56px;
+}
+.day-plan .day-field {
+  max-width: 260px;
+}
+.day-spots {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 2fr);
+  gap: 14px;
+}
+.day-spots > div {
+  align-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.spot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 44px;
+  aspect-ratio: 3 / 2;
+  padding: 4px;
+  border: 1px dashed var(--line);
+  color: var(--soft);
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: center;
+  background: none;
+}
+.spot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+button.spot {
+  cursor: pointer;
+}
+button.spot:hover {
+  outline: 3px solid var(--danger);
+  outline-offset: 2px;
+}
+.day-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+}
+@media (max-width: 760px) {
+  .day-spots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .daily-now {
-  max-width: 560px;
+  max-width: 320px;
   margin: 28px 0 48px;
 }
 .daily-now img {

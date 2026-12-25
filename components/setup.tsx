@@ -5,8 +5,8 @@ export function Setup() {
       <p>De site werkt, maar weet nog niet waar je foto’s staan.</p>
       <ol>
         <li>
-          Voer <code>supabase/migrations/20261225000000_gallery.sql</code> uit in de SQL Editor van
-          Supabase.
+          Voer de bestanden uit <code>supabase/migrations</code> op volgorde uit in de SQL Editor
+          van Supabase.
         </li>
         <li>
           Kopieer <code>.env.example</code> naar <code>.env.local</code> en vul de URL en de

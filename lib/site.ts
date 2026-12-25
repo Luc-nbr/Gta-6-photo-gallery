@@ -6,3 +6,6 @@ export const site = {
   timeZone: "Europe/Amsterdam",
   photosPerPage: 60,
 };
+
+/** Zoveel losse foto's liggen er rond de foto van de dag. */
+export const TABLE_PHOTOS = 7;

@@ -2,18 +2,19 @@
 
 Next.js-site met Supabase voor database, inloggen en opslag van de foto's.
 
-- **Homepage**: een fototafel met de foto van de dag en losse afdrukken om mee te gooien, uitgelichte albums als
+- **Homepage**: een fototafel met de foto van de dag en losse afdrukken om mee te gooien (elke dag andere, of je eigen keuze), uitgelichte albums als
   stapeltjes, favorieten in een diacarrousel en de nieuwste foto's
 - **Albums** en **Alle foto's**, met lightbox (pijltjestoetsen en vegen) en een deelbare pagina per foto die je kunt omdraaien
 - **Licht en donker thema** (wit met goud, zwart met goud); volgt je systeem tot je zelf kiest
 - **Beheer** op `/admin`: meerdere foto's tegelijk uploaden, bewerken, verplaatsen en verwijderen, albums
-  maken, uitlichten en ordenen, en de foto van de dag inplannen
+  maken, uitlichten en op volgorde slepen, per album een omslag en lettertype kiezen, en de foto van de dag inplannen
 
 ## Installeren
 
 1. Maak een project op [supabase.com](https://supabase.com).
-2. Open daar de **SQL Editor**, plak de inhoud van
-   [`supabase/migrations/20261225000000_gallery.sql`](supabase/migrations/20261225000000_gallery.sql) en klik op **Run**.
+2. Open daar de **SQL Editor** en voer deze twee bestanden na elkaar uit (inhoud plakken, **Run**):
+   [`20261225000000_gallery.sql`](supabase/migrations/20261225000000_gallery.sql) en
+   [`20261226000000_albums_en_fototafel.sql`](supabase/migrations/20261226000000_albums_en_fototafel.sql).
    Dit maakt de tabellen, de rechten en de opslagbucket `photos`.
 3. Maak jezelf aan bij **Authentication > Users > Add user** (met e-mailadres en wachtwoord) en maak dat account
    beheerder in de SQL Editor:
