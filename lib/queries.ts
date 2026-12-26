@@ -132,6 +132,28 @@ export const getStory = cache(async (album: Album): Promise<Story | null> => {
   return data && data.story_scenes.length > 0 ? toStory(data) : null;
 });
 
+export type PublicStory = { album: Pick<Album, "slug" | "title" | "section">; story: Story };
+
+/** De nieuwste verhalen die iedereen mag zien; die van GTA 6 horen achter de gastenlijst. */
+export async function getPublicStories(limit: number): Promise<PublicStory[]> {
+  const { data, error } = await publicClient()
+    .from("stories")
+    .select(`${STORY_COLUMNS}, album:albums!inner(slug, title, section, created_at)`)
+    .eq("is_live", true)
+    .in("album.section", ["portfolio", "flightsim"])
+    .order("position", { referencedTable: "story_scenes" });
+  if (error?.code === "PGRST205" || isOutdated(error)) return [];
+  check(error);
+  return (data ?? [])
+    .map((row) => ({
+      album: row.album as unknown as Album,
+      story: toStory(row as unknown as Parameters<typeof toStory>[0]),
+    }))
+    .filter(({ story }) => story.scenes.length > 0)
+    .sort((a, b) => b.album.created_at.localeCompare(a.album.created_at))
+    .slice(0, limit);
+}
+
 /** Voor het beheer: ook een verhaal dat nog niet live staat. */
 export async function getStoryDraft(albumId: string) {
   if (!UUID.test(albumId)) return null;
@@ -194,6 +216,23 @@ export async function getFeaturedPhotos(section: Section, limit: number) {
     .select("*")
     .eq("section", section)
     .eq("is_featured", true)
+    .order("created_at", { ascending: false })
+    .order("id")
+    .limit(limit);
+  if (isOutdated(error)) return [];
+  check(error);
+  return data as Photo[];
+}
+
+/** Genoeg foto's om een voorpagina mee te vullen: favorieten eerst, aangevuld met de nieuwste. */
+export async function getShowcase(section: Section, limit: number) {
+  const { data, error } = await (
+    await reader(section)
+  )
+    .from("photos")
+    .select("*")
+    .eq("section", section)
+    .order("is_featured", { ascending: false })
     .order("created_at", { ascending: false })
     .order("id")
     .limit(limit);

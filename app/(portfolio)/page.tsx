@@ -4,24 +4,32 @@ import { Envelope } from "@/components/folio/envelope";
 import { Hero } from "@/components/folio/hero";
 import { PhotoRows } from "@/components/folio/photo-rows";
 import { Rip } from "@/components/folio/rip";
+import { StorySpread } from "@/components/folio/story-spread";
+import { Wall } from "@/components/folio/wall";
+import { layOut } from "@/lib/collage";
+import { today } from "@/lib/dates";
 import { albumPath, countLabel } from "@/lib/photo";
-import { getFeaturedPhotos, getLatestPhotos, getProfile, getSeries, getTexts } from "@/lib/queries";
+import { getProfile, getPublicStories, getSeries, getShowcase, getTexts } from "@/lib/queries";
 
 export default async function PortfolioPage() {
-  const [featured, latest, series, profile, texts] = await Promise.all([
-    getFeaturedPhotos("portfolio", 10),
-    getLatestPhotos("portfolio", 6),
+  const [photos, sky, stories, series, profile, texts] = await Promise.all([
+    getShowcase("portfolio", 33),
+    getShowcase("flightsim", 16),
+    getPublicStories(4),
     getSeries(4),
     getProfile(),
     getTexts(),
   ]);
-  const stack = featured.length > 0 ? featured : latest;
-  // Voor de scheur het liefst een liggende foto die niet al boven op de stapel ligt.
-  const ripped = stack.slice(1).find((photo) => photo.width > photo.height * 1.2) ?? stack[0];
+  // Wat al in een verhaal te zien is, hoeft er bij Flightsim niet nog eens bij.
+  const told = new Set(stories.flatMap(({ story }) => story.scenes.map(({ photo }) => photo.id)));
+  const fresh = sky.filter(({ id }) => !told.has(id));
+  const flights = (fresh.length > 2 ? fresh : sky).slice(0, 12);
+  const more = flights.length > 2 ? flights.slice(3) : flights;
+  const { stack, above, below, ripped, wall } = layOut(photos, today());
 
   return (
     <>
-      <Hero photos={stack}>
+      <Hero photos={stack} above={above} below={below}>
         {(profile.intro || stack.length === 0) && (
           <p>{profile.intro || "Het papier ligt klaar. De eerste foto’s komen eraan."}</p>
         )}
@@ -33,6 +41,25 @@ export default async function PortfolioPage() {
       </Hero>
 
       {ripped && <Rip photo={ripped} />}
+
+      {stories.length > 0 && (
+        <section className="stories wrap">
+          <h2>Verhalen</h2>
+          {stories.map((item) => (
+            <StorySpread key={item.album.slug} {...item} />
+          ))}
+        </section>
+      )}
+
+      {wall.length > 0 && (
+        <section className="wrap wall-part" aria-label="Foto’s">
+          <Wall photos={wall}>
+            <Link href="/werk" className="pencil-link">
+              Alle foto’s bekijken
+            </Link>
+          </Wall>
+        </section>
+      )}
 
       {series.map(({ album, photos }) => (
         <section key={album.id} className="serie">
@@ -54,6 +81,32 @@ export default async function PortfolioPage() {
         </section>
       ))}
 
+      <section className="aloft">
+        <div className="wrap" data-photos={flights.length > 2 || undefined}>
+          <Link href="/flightsim" className="sealed-link">
+            <span className="sealed-text">
+              <strong>Flightsim</strong>
+              <span>{texts["flightsim.uitnodiging"]}</span>
+              <span className="torn-button">{texts["flightsim.knop"]}</span>
+            </span>
+            <Porthole />
+          </Link>
+          {flights.length > 2 && <Wall photos={flights.slice(0, 3)} torn={false} />}
+        </div>
+        {more.length > 0 && <PhotoRows photos={more} strip torn={false} />}
+      </section>
+
+      <section className="sealed wrap">
+        <Link href="/gta" className="sealed-link">
+          <Envelope />
+          <span className="sealed-text">
+            <strong>GTA 6</strong>
+            <span>{texts["gta.uitnodiging"]}</span>
+            <span className="torn-button">{texts["gta.knop"]}</span>
+          </span>
+        </Link>
+      </section>
+
       {(profile.email || profile.phone) && (
         <section className="reach wrap">
           <h2>{profile.email ? texts["portfolio.contact"] : "Bel me gerust"}</h2>
@@ -69,28 +122,6 @@ export default async function PortfolioPage() {
           )}
         </section>
       )}
-
-      <section className="aloft wrap">
-        <Link href="/flightsim" className="sealed-link">
-          <span className="sealed-text">
-            <strong>Flightsim</strong>
-            <span>{texts["flightsim.uitnodiging"]}</span>
-            <span className="torn-button">{texts["flightsim.knop"]}</span>
-          </span>
-          <Porthole />
-        </Link>
-      </section>
-
-      <section className="sealed wrap">
-        <Link href="/gta" className="sealed-link">
-          <Envelope />
-          <span className="sealed-text">
-            <strong>GTA 6</strong>
-            <span>{texts["gta.uitnodiging"]}</span>
-            <span className="torn-button">{texts["gta.knop"]}</span>
-          </span>
-        </Link>
-      </section>
     </>
   );
 }

@@ -72,6 +72,7 @@ button.pencil-link {
 .reach .pencil-link::after,
 .about address .pencil-link::after,
 .stack-foot .pencil-link::after,
+.wall-end .pencil-link::after,
 .strip-end .pencil-link::after,
 .single-text .pencil-link::after,
 .door-ask .pencil-link::after {
@@ -79,7 +80,7 @@ button.pencil-link {
 }
 /* Staat de streep er al, dan wordt hij bij aanwijzen opnieuw gezet. */
 @media (prefers-reduced-motion: no-preference) {
-  :is(.reach, .about address, .stack-foot, .strip-end, .single-text, .door-ask)
+  :is(.reach, .about address, .stack-foot, .wall-end, .strip-end, .single-text, .door-ask)
     .pencil-link:hover::after {
     animation: draw 0.5s var(--out);
   }
@@ -285,7 +286,7 @@ a.torn-button:hover {
   initial-value: 100%;
 }
 .rip {
-  margin-top: clamp(80px, 11vw, 190px);
+  margin-top: clamp(60px, 7vw, 124px);
 }
 .rip-frame {
   position: relative;
@@ -488,8 +489,271 @@ a.stack-sheet[data-held] {
   }
 }
 
+/* Twee stroken foto's boven en onder de naam; ze schuiven tegen elkaar in als je scrolt. */
+.opening {
+  --gap: clamp(8px, 0.9vw, 16px);
+  display: grid;
+  gap: clamp(14px, 2.4svh, 30px);
+}
+.band {
+  /* Altijd breder dan het scherm, zodat de rand nooit leeg is. */
+  --height: max(19svh, 109vw / var(--sum));
+  overflow: hidden;
+}
+.band ul {
+  --slide: max(100vw - 100%, -34vw);
+  display: flex;
+  gap: var(--gap);
+  width: max-content;
+}
+.band li {
+  height: var(--height);
+  aspect-ratio: var(--ratio);
+}
+.band a {
+  display: block;
+  height: 100%;
+}
+.band img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hero + .band ul {
+  translate: var(--slide) 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .band li {
+    animation: develop 1.5s calc(var(--nth) * 90ms) var(--out) backwards;
+  }
+  @supports (animation-timeline: scroll()) {
+    .band ul {
+      animation: slide linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 120svh;
+    }
+    .hero + .band ul {
+      animation-direction: reverse;
+    }
+  }
+}
+@keyframes slide {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: var(--slide) 0;
+  }
+}
+/* Eerst blanco papier, dan bruin, dan kleur. */
+@keyframes develop {
+  from {
+    opacity: 0;
+    filter: sepia(1) brightness(1.5) contrast(0.6);
+  }
+  45% {
+    opacity: 1;
+    filter: sepia(1) brightness(1.1) contrast(0.8);
+  }
+}
+@media (min-width: 761px) {
+  .opening[data-full] .hero {
+    min-height: 0;
+    padding-top: 0;
+  }
+  .opening[data-full] .stack-sheets {
+    height: min(46svh, 38vw);
+  }
+  .folio .opening[data-full] h1 {
+    font-size: clamp(3rem, min(9vw, 15.2svh), 11rem);
+  }
+  .opening[data-full] .hero-text {
+    gap: 22px;
+  }
+}
+
+/* ------------------------------------------------------------- muur met foto's */
+
+.wall {
+  --gap: clamp(10px, 1.2vw, 20px);
+  display: grid;
+  gap: var(--gap);
+}
+.wall-part {
+  margin-top: clamp(60px, 7vw, 124px);
+}
+.wall-print {
+  display: block;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.wall-print .rows-image img {
+  display: block;
+  aspect-ratio: var(--ratio);
+}
+.wall-row {
+  display: flex;
+  gap: var(--gap);
+}
+.wall-row .wall-print {
+  flex: var(--ratio) 1 0;
+}
+.wall-pair {
+  display: grid;
+  gap: var(--gap);
+  align-content: start;
+}
+@media (min-width: 761px) {
+  .wall {
+    container-type: inline-size;
+  }
+  /* Zo breed dat de twee kleine foto's samen precies even hoog zijn als de grote. */
+  .wall-trio {
+    --side: calc((100cqw - var(--gap) - var(--big) * var(--gap)) / (1 + var(--big) * var(--tall)));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--side);
+    gap: var(--gap);
+  }
+  .wall-trio[data-side="right"] {
+    grid-template-columns: var(--side) minmax(0, 1fr);
+  }
+  .wall-trio[data-side="right"] > .wall-print {
+    order: 1;
+  }
+}
+@media (max-width: 760px) {
+  .wall-trio {
+    display: grid;
+    gap: var(--gap);
+  }
+  .wall-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+  .wall-row[data-many] {
+    flex-wrap: wrap;
+  }
+  .wall-row[data-many] .wall-print:first-child {
+    flex-basis: 100%;
+  }
+}
+.wall-end {
+  margin: clamp(14px, 2vw, 32px) 0 0;
+  font: 400 clamp(1.5rem, 2.6vw, 2.4rem) / 1.2 var(--display);
+}
+/* Elke afdruk wordt neergelegd zodra hij in beeld schuift. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :is(.wall-print, .spread-photo, .spread-more > span) {
+      animation: lay linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+@keyframes lay {
+  from {
+    opacity: 0.2;
+    transform: translateY(70px) rotate(var(--tilt, -2deg));
+  }
+}
+
+/* ---------------------------------------------------------------- verhalen */
+
+.stories {
+  display: grid;
+  gap: clamp(28px, 3.4vw, 60px);
+  margin-top: clamp(70px, 8.5vw, 150px);
+}
+.spread > a {
+  position: relative;
+  display: grid;
+  gap: 22px;
+  color: inherit;
+  text-decoration: none;
+}
+.spread-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.spread-note {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: clamp(22px, 2.6vw, 44px) clamp(38px, 4vw, 66px) clamp(24px, 2.8vw, 46px)
+    clamp(20px, 2.6vw, 44px);
+  color: #14110b;
+  font-size: 1.2rem;
+  line-height: 1.45;
+  filter: drop-shadow(0 12px 18px rgb(30 20 0 / 0.24));
+}
+.spread-paper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #f3eee2;
+}
+.spread-note strong {
+  font: 700 clamp(1.9rem, 3.3vw, 3.2rem) / 1.03 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.spread-more {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.6vw, 26px);
+}
+.spread-more > span {
+  flex: var(--ratio) 1 0;
+  min-width: 0;
+  aspect-ratio: var(--ratio);
+  rotate: var(--tilt);
+  transition: rotate 0.6s var(--spring);
+}
+.spread-more .torn {
+  height: 100%;
+}
+.spread a:hover .spread-more > span {
+  rotate: 0deg;
+}
+@media (min-width: 900px) {
+  .spread-photo {
+    width: 76%;
+  }
+  .spread:nth-of-type(even) .spread-photo {
+    justify-self: end;
+  }
+  .spread-note {
+    position: absolute;
+    top: 9%;
+    right: 0;
+    width: 36%;
+  }
+  .spread:nth-of-type(even) .spread-note {
+    right: auto;
+    left: 0;
+  }
+  /* De losse scènes schuiven half over de grote foto. */
+  .spread-more {
+    position: relative;
+    justify-content: flex-end;
+    width: 82%;
+    margin: calc(clamp(60px, 8vw, 150px) * -1) 0 0 auto;
+  }
+  .spread-more > span {
+    max-width: 30%;
+  }
+  .spread:nth-of-type(even) .spread-more {
+    justify-content: flex-start;
+    margin-inline: 0 auto;
+  }
+}
+
 .serie {
-  margin-top: clamp(80px, 11vw, 190px);
+  margin-top: clamp(60px, 7vw, 124px);
 }
 .serie-head {
   display: flex;
@@ -547,7 +811,7 @@ a.stack-sheet[data-held] {
   display: grid;
   justify-items: start;
   gap: clamp(14px, 1.8vw, 26px);
-  margin-top: clamp(90px, 13vw, 220px);
+  margin-top: clamp(70px, 8.5vw, 150px);
   font-size: 1.35rem;
 }
 .folio .reach h2 {
@@ -563,7 +827,7 @@ a.stack-sheet[data-held] {
 /* ----------------------------------------------------------------- envelop */
 
 .sealed {
-  margin-top: clamp(90px, 13vw, 220px);
+  margin-top: clamp(70px, 8.5vw, 150px);
 }
 .sealed-link {
   display: grid;
@@ -588,8 +852,12 @@ a.stack-sheet[data-held] {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   }
 }
+.aloft .strip {
+  --row: clamp(170px, 21vw, 360px);
+  margin-top: clamp(20px, 2.4vw, 40px);
+}
 .aloft {
-  margin-top: clamp(90px, 13vw, 220px);
+  margin-top: clamp(70px, 8.5vw, 150px);
 }
 @media (min-width: 761px) {
   .aloft .sealed-link {
@@ -597,6 +865,32 @@ a.stack-sheet[data-held] {
   }
   .aloft .sealed-text {
     justify-self: end;
+  }
+}
+/* Met foto's erbij staat het raampje onder de tekst, naast het grootste beeld. */
+@media (min-width: 900px) {
+  .aloft [data-photos] {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: clamp(28px, 3.6vw, 64px);
+    align-items: center;
+  }
+  .aloft [data-photos] .sealed-link {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aloft [data-photos] .sealed-text {
+    justify-self: start;
+  }
+  .aloft [data-photos] .porthole {
+    width: min(74%, 230px);
+  }
+  .aloft [data-photos] .sealed-text strong {
+    font-size: clamp(2.2rem, 4.2vw, 4.2rem);
+  }
+}
+@media (max-width: 899px) {
+  .aloft .wall {
+    margin-top: 30px;
   }
 }
 /* Een vliegtuigraampje met echt uitzicht. */

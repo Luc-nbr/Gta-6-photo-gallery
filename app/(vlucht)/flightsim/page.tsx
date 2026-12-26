@@ -6,24 +6,16 @@ import { Sky } from "@/components/flight/sky";
 import { PhotoRows } from "@/components/folio/photo-rows";
 import { Pager } from "@/components/pager";
 import { albumPath, countLabel, photoUrl } from "@/lib/photo";
-import {
-  getAlbums,
-  getFeaturedPhotos,
-  getLatestPhotos,
-  getPhotoPage,
-  pageNumber,
-} from "@/lib/queries";
+import { getAlbums, getPhotoPage, getShowcase, pageNumber } from "@/lib/queries";
 import { sections } from "@/lib/site";
 
 export default async function FlightPage({ searchParams }: PageProps<"/flightsim">) {
   const page = pageNumber((await searchParams).pagina);
-  const [albums, featured, latest, { photos, total, pages }] = await Promise.all([
+  const [albums, bags, { photos, total, pages }] = await Promise.all([
     getAlbums("flightsim", { withPhotos: true }),
-    getFeaturedPhotos("flightsim", 12),
-    getLatestPhotos("flightsim", 8),
+    getShowcase("flightsim", 12),
     getPhotoPage("flightsim", page),
   ]);
-  const bags = featured.length > 0 ? featured : latest;
 
   return (
     <>
