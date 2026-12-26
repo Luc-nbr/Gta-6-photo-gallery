@@ -1,9 +1,11 @@
-# Ruigrok Fotografie
+# Ruigbeeld
 
 Next.js-site met Supabase voor database, inloggen en opslag van de foto's. De site heeft drie onderdelen:
 
-- **Portfolio** (`/`, openbaar): een stapel afdrukken die zich voor je ogen ontwikkelen, series als stroken die je
-  opzij trekt, **Werk** met alle series en foto's, en **Over mij** met je eigen tekst en contactgegevens
+- **Portfolio** (`/`, openbaar): de naam als beeldmerk ("Ruig" gescheurd uit papier, "beeld" geknipt uit de
+  bovenste foto), een stapel afdrukken die zich voor je ogen ontwikkelen, een foto met een verschuifbare scheur van
+  ruwe afdruk naar beeld, series als stroken die je opzij trekt, **Werk** met alle series en foto's, en **Over mij**
+  met je eigen tekst en contactgegevens
 - **Flightsim** (`/flightsim`, openbaar): je begint boven een wolkendek dat meebeweegt met je muis, zakt al scrollend
   door de wolken en landt op de baan. Foto's rijden heel en onbijgesneden voorbij op een bagageband, albums staan op
   een klapperend vertrekbord

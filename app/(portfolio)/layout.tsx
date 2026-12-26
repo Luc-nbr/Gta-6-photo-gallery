@@ -5,6 +5,7 @@ import "@fontsource/sansita/latin-700.css";
 import "@fontsource/sansita/latin-ext-700.css";
 import { NavLink } from "@/components/folio/nav-link";
 import { Pencil } from "@/components/folio/pencil";
+import { RoughEdges } from "@/components/folio/wordmark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getProfile } from "@/lib/queries";
 import { site } from "@/lib/site";
@@ -23,7 +24,7 @@ export default async function PortfolioLayout({ children }: { children: React.Re
       </a>
       <header className="folio-head wrap">
         <Link href="/" className="folio-brand">
-          {site.name}
+          <span>Ruig</span>beeld
         </Link>
         <nav aria-label="Hoofdmenu">
           <NavLink href="/werk">Werk</NavLink>
@@ -55,6 +56,7 @@ export default async function PortfolioLayout({ children }: { children: React.Re
         </Link>
       </footer>
       <Pencil />
+      <RoughEdges />
     </div>
   );
 }

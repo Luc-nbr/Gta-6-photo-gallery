@@ -11,7 +11,7 @@ import "./flight.css";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: {
-    default: `${sections.flightsim.name} | ${site.name}`,
+    default: sections.flightsim.name,
     template: `%s | ${sections.flightsim.name}, ${site.name}`,
   },
   description:

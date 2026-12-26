@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { Porthole } from "@/components/flight/porthole";
 import { Envelope } from "@/components/folio/envelope";
+import { Hero } from "@/components/folio/hero";
 import { PhotoRows } from "@/components/folio/photo-rows";
-import { BlankStack, PrintStack } from "@/components/folio/print-stack";
-import { Letters } from "@/components/letters";
+import { Rip } from "@/components/folio/rip";
 import { albumPath, countLabel } from "@/lib/photo";
 import { getFeaturedPhotos, getLatestPhotos, getProfile, getSeries } from "@/lib/queries";
-import { site } from "@/lib/site";
 
 export default async function PortfolioPage() {
   const [featured, latest, series, profile] = await Promise.all([
@@ -16,25 +15,23 @@ export default async function PortfolioPage() {
     getProfile(),
   ]);
   const stack = featured.length > 0 ? featured : latest;
+  // Voor de scheur het liefst een liggende foto die niet al boven op de stapel ligt.
+  const ripped = stack.slice(1).find((photo) => photo.width > photo.height * 1.2) ?? stack[0];
 
   return (
     <>
-      <section className="hero wrap">
-        <div className="hero-text">
-          <h1>
-            <Letters text={site.name} />
-          </h1>
-          {(profile.intro || stack.length === 0) && (
-            <p>{profile.intro || "Het papier ligt klaar. De eerste foto’s komen eraan."}</p>
-          )}
-          {stack.length > 0 && (
-            <Link href="/werk" className="torn-button">
-              Bekijk het werk
-            </Link>
-          )}
-        </div>
-        {stack.length > 0 ? <PrintStack photos={stack} /> : <BlankStack />}
-      </section>
+      <Hero photos={stack}>
+        {(profile.intro || stack.length === 0) && (
+          <p>{profile.intro || "Het papier ligt klaar. De eerste foto’s komen eraan."}</p>
+        )}
+        {stack.length > 0 && (
+          <Link href="/werk" className="torn-button">
+            Bekijk het werk
+          </Link>
+        )}
+      </Hero>
+
+      {ripped && <Rip photo={ripped} />}
 
       {series.map(({ album, photos }) => (
         <section key={album.id} className="serie">

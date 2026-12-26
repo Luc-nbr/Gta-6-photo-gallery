@@ -1,5 +1,5 @@
 /*
- * Ruigrok Fotografie. Wit papier of een donkere kamer, veel ruimte, en één ruw randje:
+ * Ruigbeeld. Wit papier of een donkere kamer, veel ruimte, en één ruw randje:
  * elke afdruk is aan één kant met de hand gescheurd. Goud is alleen het vetpotlood.
  */
 .folio {
@@ -204,6 +204,165 @@ a.torn-button:hover {
 }
 .folio-foot a {
   padding-block: 8px;
+}
+
+/* ---------------------------------------------------------- ruig en beeld */
+
+.rough-edges {
+  position: absolute;
+}
+.rough-paper {
+  flood-color: light-dark(#d9cba8, #8d7a52);
+}
+.folio-brand > span {
+  filter: url("#ruig-fijn");
+}
+.wordmark {
+  display: block;
+  width: max-content;
+  font-size: 1.62em;
+  line-height: 0.74;
+  letter-spacing: -0.035em;
+}
+.mark-rough {
+  display: block;
+  width: max-content;
+  padding: 0.06em 0.08em 0.1em 0;
+  filter: url("#ruig");
+}
+.wordmark .mark-rough {
+  position: relative;
+  z-index: 1;
+  rotate: -3.5deg;
+  transform-origin: 0 100%;
+}
+.mark-image {
+  position: relative;
+  display: block;
+  margin: 0.02em 0 0 0.3em;
+  padding: 0.12em 0.06em 0.12em 0.02em;
+}
+/* Een smal randje fotopapier houdt het woord leesbaar, welke foto er ook in zit. */
+.mark-rim {
+  color: var(--paper);
+  -webkit-text-stroke: 0.05em var(--paper);
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0.008em 0.006em rgb(30 20 0 / 0.5))
+    drop-shadow(0 0.05em 0.07em rgb(30 20 0 / 0.3));
+}
+.mark-photo {
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  background: var(--gold) center 40% / cover no-repeat;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  filter: brightness(0.8) contrast(1.08) saturate(1.15);
+}
+/* Het woord ontwikkelt mee met de afdruk ernaast. */
+@media (prefers-reduced-motion: no-preference) {
+  .mark-photo {
+    animation: bathe 2.6s var(--out) backwards;
+    -webkit-mask: linear-gradient(100deg, #000 40%, transparent 60%) 0 0 / 260% 100% no-repeat;
+    mask: linear-gradient(100deg, #000 40%, transparent 60%) 0 0 / 260% 100% no-repeat;
+  }
+}
+@keyframes bathe {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+    filter: sepia(1) brightness(1.1) contrast(0.7);
+  }
+  55% {
+    filter: sepia(1) brightness(0.95) contrast(0.9);
+  }
+}
+
+@property --cut {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 100%;
+}
+.rip {
+  margin-top: clamp(80px, 11vw, 190px);
+}
+.rip-frame {
+  position: relative;
+  width: min(100%, 82svh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  margin-inline: auto;
+  overflow: hidden;
+  container-type: inline-size;
+  transition: --cut 0.35s var(--out);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rip-frame:not(:has(input:active)) {
+    transition-duration: 1.5s;
+  }
+}
+.rip-frame :is(img, .rip-fibre, .rip-rough) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rip-fibre {
+  background: #f3eee2;
+}
+.rip-rough {
+  background: #e9dfc8;
+}
+.rip-rough img {
+  filter: grayscale(1) brightness(1.75) contrast(1.15);
+  mix-blend-mode: multiply;
+}
+/* Korrel van goedkoop papier. */
+.rip-rough::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.400 2'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23g)'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+  opacity: 0.7;
+}
+.rip-frame input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.rip-frame:has(input:focus-visible) {
+  outline: 3px solid var(--gold);
+  outline-offset: 5px;
+}
+.rip-words {
+  width: min(100%, 82svh * var(--ratio));
+  margin-inline: auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 14px;
+  font: 700 clamp(2.1rem, 4.6vw, 4.2rem) / 1 var(--display);
+  letter-spacing: -0.02em;
+}
+.rip-words .mark-rough {
+  filter: url("#ruig-klein");
+}
+@media (max-width: 760px) {
+  .rip-words .mark-rough {
+    filter: url("#ruig-fijn");
+  }
+}
+.rip-words span {
+  transition: opacity 0.4s;
+}
+.rip-words [data-far] {
+  opacity: 0.2;
 }
 
 /* ---------------------------------------------------------- gescheurd papier */

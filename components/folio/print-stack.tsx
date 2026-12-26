@@ -12,8 +12,15 @@ import { TornPrint } from "./torn-print";
  * Een stapel fotopapier. Alleen het bovenste vel is belicht: trek het weg en het volgende,
  * nog blanco vel ontwikkelt zich voor je ogen.
  */
-export function PrintStack({ photos }: { photos: Photo[] }) {
-  const [top, setTop] = useState(0);
+export function PrintStack({
+  photos,
+  top,
+  onNext,
+}: {
+  photos: Photo[];
+  top: number;
+  onNext: () => void;
+}) {
   const [open, setOpen] = useState<number | null>(null);
   const sheet = useRef<HTMLAnchorElement>(null);
   const held = useRef<{ x: number; y: number; at: number; speed: number; last: number } | null>(
@@ -51,7 +58,7 @@ export function PrintStack({ photos }: { photos: Photo[] }) {
       flying.current = false;
     }
     place(0, 0);
-    setTop((current) => (current + 1) % photos.length);
+    onNext();
   }
 
   function down(event: PointerEvent) {

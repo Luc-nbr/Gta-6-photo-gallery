@@ -45,7 +45,7 @@ export function photoAlt(photo: Photo) {
     {
       gta: "Screenshot uit GTA 6",
       flightsim: "Screenshot uit de flightsim",
-      portfolio: "Foto van Ruigrok Fotografie",
+      portfolio: "Foto van Ruigbeeld",
     }[photo.section]
   );
 }

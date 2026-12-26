@@ -1,6 +1,6 @@
 export const site = {
-  name: "Ruigrok Fotografie",
-  description: "Het portfolio van Ruigrok Fotografie.",
+  name: "Ruigbeeld",
+  description: "Het fotoportfolio van Ruigbeeld.",
   timeZone: "Europe/Amsterdam",
   photosPerPage: 60,
 };
