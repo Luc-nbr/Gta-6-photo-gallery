@@ -39,7 +39,6 @@ export default function GtaLayout({ children }: { children: React.ReactNode }) {
             Een fanproject. Niet verbonden aan Rockstar Games of Take-Two Interactive; GTA 6 en alle
             beelden uit het spel zijn van hun rechthebbenden.
           </p>
-          <Link href="/admin?deel=gta">Beheer</Link>
         </div>
       </footer>
       <FocusFrame />

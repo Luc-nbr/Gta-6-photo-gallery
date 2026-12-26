@@ -25,7 +25,7 @@ export default async function AlbumPage({ params, searchParams }: PageProps<"/gt
   if (!album) notFound();
   const page = pageNumber((await searchParams).pagina);
   const [{ photos, pages }, story] = await Promise.all([
-    getPhotoPage("gta", page, album.id),
+    getPhotoPage("gta", page, { album: album.id }),
     getStory(album),
   ]);
 

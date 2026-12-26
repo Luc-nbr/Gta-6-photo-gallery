@@ -3,15 +3,26 @@ import { today } from "./dates";
 import { site, TABLE_PHOTOS, type Section } from "./site";
 import { STORY_COLUMNS, toStory, type Story } from "./story";
 import { publicClient, sessionClient } from "./supabase/server";
-import type { Album, ClaudeKeyInfo, Guest, Photo, PlannedDay, Profile } from "./types";
+import { fillTexts } from "./texts";
+import type {
+  Album,
+  ClaudeKeyInfo,
+  CmsStats,
+  Guest,
+  Photo,
+  PlannedDay,
+  Profile,
+  TrashItem,
+} from "./types";
 
 function check(error: { message: string } | null) {
   if (error) throw new Error(`Supabase: ${error.message}`);
 }
 
 /** Portfolio en flightsim mag iedereen lezen; voor GTA 6 gaat de code of de sessie van de bezoeker mee. */
-async function reader(section: Section) {
-  return section === "gta" ? sessionClient() : publicClient();
+async function reader(section: Section, all = false) {
+  // Alleen het beheer vraagt met de sessie van de beheerder ook om concepten.
+  return section === "gta" || all ? sessionClient() : publicClient();
 }
 
 /** De indeling in onderdelen bestaat pas na de database-update; tot dan blijft alles dicht. */
@@ -38,9 +49,9 @@ export async function getTablePhotos(): Promise<Photo[]> {
 
 export async function getAlbums(
   section: Section,
-  options: { featured?: boolean; withPhotos?: boolean; previews?: boolean } = {},
+  options: { featured?: boolean; withPhotos?: boolean; previews?: boolean; all?: boolean } = {},
 ) {
-  const supabase = await reader(section);
+  const supabase = await reader(section, options.all);
   let query = supabase
     .from("album_overview")
     .select("*")
@@ -158,10 +169,11 @@ export const getPhoto = cache(
   async (
     section: Section,
     id: string,
+    all = false,
   ): Promise<(Photo & { album: { slug: string; title: string } | null }) | null> => {
     if (!UUID.test(id)) return null;
     const { data, error } = await (
-      await reader(section)
+      await reader(section, all)
     )
       .from("photos")
       .select("*, album:albums!photos_album_id_fkey(slug, title)")
@@ -190,9 +202,9 @@ export async function getFeaturedPhotos(section: Section, limit: number) {
   return data as Photo[];
 }
 
-export async function getLatestPhotos(section: Section, limit: number) {
+export async function getLatestPhotos(section: Section, limit: number, all = false) {
   const { data, error } = await (
-    await reader(section)
+    await reader(section, all)
   )
     .from("photos")
     .select("*")
@@ -205,9 +217,28 @@ export async function getLatestPhotos(section: Section, limit: number) {
   return data as Photo[];
 }
 
+export const photoFilters = {
+  concept: "Concepten",
+  gepland: "Ingepland",
+  favoriet: "Favorieten",
+  titelloos: "Zonder titel",
+} as const;
+export type PhotoFilter = keyof typeof photoFilters;
+
 /** Een pagina foto's; album "none" betekent: foto's zonder album. */
-export async function getPhotoPage(section: Section, page: number, album?: string) {
-  const supabase = await reader(section);
+export async function getPhotoPage(
+  section: Section,
+  page: number,
+  {
+    album,
+    filter,
+    search,
+    all,
+  }: { album?: string; filter?: PhotoFilter; search?: string; all?: boolean } = {},
+) {
+  // Tekens die in een zoekopdracht iets betekenen tellen als spatie.
+  const words = (search ?? "").replace(/[%_*\\"(),]+/g, " ").trim();
+  const supabase = await reader(section, all);
   const from = (page - 1) * site.photosPerPage;
   const select = (head: boolean) => {
     let query = supabase
@@ -216,12 +247,22 @@ export async function getPhotoPage(section: Section, page: number, album?: strin
       .eq("section", section);
     if (album === "none") query = query.is("album_id", null);
     else if (album && UUID.test(album)) query = query.eq("album_id", album);
+    if (filter === "concept") query = query.is("published_at", null);
+    else if (filter === "gepland") query = query.gt("published_at", new Date().toISOString());
+    else if (filter === "favoriet") query = query.eq("is_featured", true);
+    else if (filter === "titelloos") query = query.eq("title", "");
+    if (words) {
+      query = query.or(
+        ["title", "location", "caption"].map((name) => `${name}.ilike."%${words}%"`).join(","),
+      );
+    }
     return query;
   };
   // Eerst tellen: een bereik voorbij het einde geeft bij Supabase een fout.
   const { count, error: countError } = await select(true);
   // Een telling geeft bij een fout geen code terug; zonder update is er nog geen portfolio.
-  if (countError && section !== "gta") return { photos: [] as Photo[], total: 0, pages: 1 };
+  if (countError && (section !== "gta" || filter))
+    return { photos: [] as Photo[], total: 0, pages: 1 };
   check(countError);
   const total = count ?? 0;
   const pages = Math.max(1, Math.ceil(total / site.photosPerPage));
@@ -276,6 +317,40 @@ export const getProfile = cache(async (): Promise<Profile> => {
   check(error);
   return data ?? EMPTY_PROFILE;
 });
+
+/** De teksten van de site, met wat de beheerder heeft aangepast. */
+export const getTexts = cache(async () => fillTexts(await getChangedTexts()));
+
+export async function getChangedTexts(): Promise<{ key: string; value: string }[]> {
+  const { data, error } = await publicClient().from("site_texts").select("key, value");
+  if (error?.code === "PGRST205") return [];
+  check(error);
+  return data ?? [];
+}
+
+/** De cijfers voor het overzicht; null zolang de database-update voor het beheer mist. */
+export const getStats = cache(async (): Promise<CmsStats | null> => {
+  const { data, error } = await (await sessionClient()).rpc("cms_stats");
+  if (error?.code === "PGRST202") return null;
+  check(error);
+  return data as CmsStats;
+});
+
+export const TRASH_PAGE = 200;
+
+export async function getTrash(): Promise<TrashItem[] | null> {
+  const { data, error } = await (
+    await sessionClient()
+  )
+    .from("trash")
+    .select("id, kind, title, section, thumb_path, files, deleted_at")
+    .order("deleted_at", { ascending: false })
+    .order("id")
+    .limit(TRASH_PAGE);
+  if (error?.code === "PGRST205") return null;
+  check(error);
+  return data as TrashItem[];
+}
 
 export function pageNumber(value: string | string[] | undefined) {
   const page = Number(value);

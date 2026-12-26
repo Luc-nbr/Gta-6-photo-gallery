@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { ClaudeKey } from "@/components/admin/claude-key";
-import { originOf } from "@/lib/origin";
+import { siteOrigin } from "@/lib/origin";
 import { getClaudeKey } from "@/lib/queries";
 import { requireAdmin } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Claude" };
 
 export default async function AdminClaudePage() {
   await requireAdmin();
@@ -15,7 +18,7 @@ export default async function AdminClaudePage() {
         mijn album, als politieonderzoek”. Claude kan je albums en foto’s bekijken en verhalen
         maken, aanpassen en verwijderen. Aan je foto’s en albums zelf kan Claude niets veranderen.
       </p>
-      <ClaudeKey address={`${originOf(list)}/mcp`} current={current} />
+      <ClaudeKey address={`${siteOrigin(list)}/mcp`} current={current} />
     </>
   );
 }

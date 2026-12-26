@@ -50,12 +50,6 @@ export function photoAlt(photo: Photo) {
   );
 }
 
-export function photoFiles(photo: Photo) {
-  return [photo.thumb_path, photo.large_path, photo.original_path].filter((path): path is string =>
-    Boolean(path),
-  );
-}
-
 export function countLabel(count: number) {
   return count === 1 ? "1 foto" : `${count} foto’s`;
 }

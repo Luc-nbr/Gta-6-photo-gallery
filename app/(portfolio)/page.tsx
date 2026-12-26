@@ -5,14 +5,15 @@ import { Hero } from "@/components/folio/hero";
 import { PhotoRows } from "@/components/folio/photo-rows";
 import { Rip } from "@/components/folio/rip";
 import { albumPath, countLabel } from "@/lib/photo";
-import { getFeaturedPhotos, getLatestPhotos, getProfile, getSeries } from "@/lib/queries";
+import { getFeaturedPhotos, getLatestPhotos, getProfile, getSeries, getTexts } from "@/lib/queries";
 
 export default async function PortfolioPage() {
-  const [featured, latest, series, profile] = await Promise.all([
+  const [featured, latest, series, profile, texts] = await Promise.all([
     getFeaturedPhotos("portfolio", 10),
     getLatestPhotos("portfolio", 6),
     getSeries(4),
     getProfile(),
+    getTexts(),
   ]);
   const stack = featured.length > 0 ? featured : latest;
   // Voor de scheur het liefst een liggende foto die niet al boven op de stapel ligt.
@@ -26,7 +27,7 @@ export default async function PortfolioPage() {
         )}
         {stack.length > 0 && (
           <Link href="/werk" className="torn-button">
-            Bekijk het werk
+            {texts["portfolio.knop"]}
           </Link>
         )}
       </Hero>
@@ -55,7 +56,7 @@ export default async function PortfolioPage() {
 
       {(profile.email || profile.phone) && (
         <section className="reach wrap">
-          <h2>{profile.email ? "Mail me gerust" : "Bel me gerust"}</h2>
+          <h2>{profile.email ? texts["portfolio.contact"] : "Bel me gerust"}</h2>
           {profile.email && (
             <a href={`mailto:${profile.email}`} className="reach-mail pencil-link">
               {profile.email}
@@ -73,8 +74,8 @@ export default async function PortfolioPage() {
         <Link href="/flightsim" className="sealed-link">
           <span className="sealed-text">
             <strong>Flightsim</strong>
-            <span>Foto’s van boven de wolken, gemaakt in de simulator.</span>
-            <span className="torn-button">Vlieg mee</span>
+            <span>{texts["flightsim.uitnodiging"]}</span>
+            <span className="torn-button">{texts["flightsim.knop"]}</span>
           </span>
           <Porthole />
         </Link>
@@ -85,8 +86,8 @@ export default async function PortfolioPage() {
           <Envelope />
           <span className="sealed-text">
             <strong>GTA 6</strong>
-            <span>Een aparte serie, gemaakt in de game. Op uitnodiging en vanaf 18 jaar.</span>
-            <span className="torn-button">Ik heb een code</span>
+            <span>{texts["gta.uitnodiging"]}</span>
+            <span className="torn-button">{texts["gta.knop"]}</span>
           </span>
         </Link>
       </section>

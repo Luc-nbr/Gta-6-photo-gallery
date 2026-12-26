@@ -1,23 +1,37 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { deletePhotos, planDailyPhoto, updateAlbum, updatePhotos } from "@/lib/admin-api";
-import { countLabel, photoAlt, photoUrl } from "@/lib/photo";
+import {
+  planDailyPhoto,
+  restoreTrash,
+  trashPhotos,
+  updateAlbum,
+  updatePhotos,
+} from "@/lib/admin-api";
+import { countLabel, photoAlt, photoPath, photoUrl } from "@/lib/photo";
+import { statusOf } from "@/lib/status";
+import { toast } from "@/lib/toast";
 import type { Album, Photo } from "@/lib/types";
 import { Modal } from "./modal";
+import { SiteLink } from "./site-link";
+import { StatusBadge } from "./status-badge";
+import { StatusField } from "./status-field";
 import { useAction } from "./use-action";
 
 export function PhotoManager({
   photos,
   albums,
   today,
+  opened,
 }: {
   photos: Photo[];
   albums: Album[];
   today: string;
+  /** De foto die meteen open moet staan. */
+  opened?: string;
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [editing, setEditing] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(opened ?? null);
   const { busy, error, run } = useAction();
 
   // Alleen wat nu op de pagina staat telt mee, ook na verversen.
@@ -33,12 +47,21 @@ export function PhotoManager({
     });
   }
 
-  async function bulk(action: () => Promise<unknown>) {
-    if (await run(action)) setSelected(new Set());
+  async function bulk(action: () => Promise<unknown>, done?: string) {
+    if (await run(action, done)) setSelected(new Set());
   }
 
   return (
     <>
+      {photos.length > 1 && chosen.length < photos.length && (
+        <button
+          type="button"
+          className="text-button"
+          onClick={() => setSelected(new Set(photos.map(({ id }) => id)))}
+        >
+          Alles op deze pagina selecteren
+        </button>
+      )}
       <ul className="manage-grid">
         {photos.map((photo) => (
           <li key={photo.id} data-selected={selected.has(photo.id) || undefined}>
@@ -48,7 +71,6 @@ export function PhotoManager({
                 src={photoUrl(photo.thumb_path)}
                 alt={`Bewerk: ${photoAlt(photo)}`}
                 loading="lazy"
-                style={{ backgroundColor: photo.color }}
               />
             </button>
             <label className="check">
@@ -57,9 +79,14 @@ export function PhotoManager({
                 checked={selected.has(photo.id)}
                 onChange={() => toggle(photo.id)}
               />
-              <span className="manage-title">{photo.title || "Zonder titel"}</span>
+              <span className="manage-title" data-empty={!photo.title || undefined}>
+                {photo.title || "Zonder titel"}
+              </span>
             </label>
-            {photo.is_featured && <span className="badge">Favoriet</span>}
+            <span className="badges">
+              <StatusBadge published={photo.published_at} />
+              {photo.is_featured && <span className="badge">Favoriet</span>}
+            </span>
           </li>
         ))}
       </ul>
@@ -96,6 +123,38 @@ export function PhotoManager({
               <button
                 type="button"
                 disabled={busy}
+                onClick={() => {
+                  // Wat al online staat houdt zijn eigen datum.
+                  const offline = chosen.filter(
+                    (photo) => statusOf(photo.published_at) !== "online",
+                  );
+                  bulk(
+                    () =>
+                      updatePhotos(
+                        offline.map(({ id }) => id),
+                        { published_at: new Date().toISOString() },
+                      ),
+                    `${countLabel(chosen.length)} online.`,
+                  );
+                }}
+              >
+                Zet online
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  bulk(
+                    () => updatePhotos(ids, { published_at: null }),
+                    `${countLabel(chosen.length)} van de site gehaald.`,
+                  )
+                }
+              >
+                Maak concept
+              </button>
+              <button
+                type="button"
+                disabled={busy}
                 onClick={() => bulk(() => updatePhotos(ids, { is_featured: true }))}
               >
                 Maak favoriet
@@ -107,16 +166,8 @@ export function PhotoManager({
               >
                 Geen favoriet
               </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  if (window.confirm(`${countLabel(chosen.length)} definitief verwijderen?`)) {
-                    bulk(() => deletePhotos(chosen));
-                  }
-                }}
-              >
-                Verwijderen
+              <button type="button" disabled={busy} onClick={() => bulk(() => toTrash(ids))}>
+                Naar prullenbak
               </button>
               <button type="button" onClick={() => setSelected(new Set())}>
                 Wis selectie
@@ -132,6 +183,8 @@ export function PhotoManager({
           photo={current}
           albums={albums}
           today={today}
+          next={photos[photos.indexOf(current) + 1]?.id}
+          onNext={setEditing}
           onClose={() => setEditing(null)}
         />
       )}
@@ -139,24 +192,40 @@ export function PhotoManager({
   );
 }
 
+async function toTrash(ids: string[]) {
+  const kept = await trashPhotos(ids);
+  toast({
+    message: `${countLabel(ids.length)} naar de prullenbak.`,
+    undo: () => restoreTrash(kept),
+  });
+}
+
 function PhotoEditor({
   photo,
   albums,
   today,
+  next,
+  onNext,
   onClose,
 }: {
   photo: Photo;
   albums: Album[];
   today: string;
+  next?: string;
+  onNext: (id: string) => void;
   onClose: () => void;
 }) {
   const { busy, error, run } = useAction();
+  const [dirty, setDirty] = useState(false);
+  const [published, setPublished] = useState(photo.published_at);
   const album = albums.find((item) => item.id === photo.album_id);
   const isCover = album?.cover_photo_id === photo.id;
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const goOn =
+      ((event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.name === "next";
     const text = (name: string) => String(form.get(name) ?? "").trim();
     const albumId = text("album") || null;
     const day = text("day");
@@ -167,6 +236,8 @@ function PhotoEditor({
         caption: text("caption"),
         album_id: albumId,
         is_featured: form.has("featured"),
+        // Alleen meesturen wat verandert, zodat de rest ook zonder de nieuwe kolom werkt.
+        ...(published !== photo.published_at && { published_at: published }),
       });
       if (album && isCover && (!form.has("cover") || albumId !== album.id)) {
         await updateAlbum(album.id, { cover_photo_id: null });
@@ -175,15 +246,23 @@ function PhotoEditor({
         await updateAlbum(albumId, { cover_photo_id: photo.id });
       }
       if (day) await planDailyPhoto(day, photo.id);
-    });
-    if (saved) onClose();
+    }, "Opgeslagen.");
+    if (!saved) return;
+    if (goOn && next) onNext(next);
+    else onClose();
   }
 
   return (
-    <Modal title="Foto bewerken" onClose={onClose}>
-      <form className="form editor" onSubmit={save}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photoUrl(photo.thumb_path)} alt="" width={photo.width} height={photo.height} />
+    <Modal title="Foto bewerken" dirty={dirty} onClose={onClose}>
+      <form className="form editor" onSubmit={save} onChange={() => setDirty(true)}>
+        <figure>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photoUrl(photo.thumb_path)} alt="" width={photo.width} height={photo.height} />
+          <figcaption>
+            {photo.width} × {photo.height} pixels
+            {statusOf(photo.published_at) === "online" && <SiteLink path={photoPath(photo)} />}
+          </figcaption>
+        </figure>
         <div className="form">
           <label>
             Titel
@@ -213,6 +292,13 @@ function PhotoEditor({
               ))}
             </select>
           </label>
+          <StatusField
+            value={published}
+            onChange={(value) => {
+              setPublished(value);
+              setDirty(true);
+            }}
+          />
           <label className="check">
             <input type="checkbox" name="cover" defaultChecked={isCover} />
             <span>Omslag van het album</span>
@@ -244,16 +330,20 @@ function PhotoEditor({
             <button type="submit" className="button" disabled={busy}>
               {busy ? "Opslaan…" : "Opslaan"}
             </button>
+            {next && (
+              <button type="submit" name="next" className="button quiet" disabled={busy}>
+                Opslaan en volgende
+              </button>
+            )}
             <button
               type="button"
               className="text-button danger"
               disabled={busy}
               onClick={async () => {
-                if (!window.confirm("Deze foto definitief verwijderen?")) return;
-                if (await run(() => deletePhotos([photo]))) onClose();
+                if (await run(() => toTrash([photo.id]))) onClose();
               }}
             >
-              Foto verwijderen
+              Naar prullenbak
             </button>
           </div>
         </div>

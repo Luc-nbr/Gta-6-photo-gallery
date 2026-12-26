@@ -5,18 +5,20 @@ import "@fontsource/b612/latin-700.css";
 import "@fontsource/b612-mono/latin-700.css";
 import { Runway } from "@/components/flight/runway";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { getTexts } from "@/lib/queries";
 import { sections, site } from "@/lib/site";
 import "./flight.css";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: {
-    default: sections.flightsim.name,
-    template: `%s | ${sections.flightsim.name}, ${site.name}`,
-  },
-  description:
-    "Foto’s vanuit de cockpit, de cabine en ver boven de wolken, gemaakt in de flightsim.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: {
+      default: sections.flightsim.name,
+      template: `%s | ${sections.flightsim.name}, ${site.name}`,
+    },
+    description: (await getTexts())["flightsim.google"],
+  };
+}
 
 export default function FlightLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -43,7 +45,6 @@ export default function FlightLayout({ children }: { children: React.ReactNode }
             {site.name}, {new Date().getFullYear()}
           </p>
           <Link href="/">Portfolio</Link>
-          <Link href="/admin?deel=flightsim">Beheer</Link>
         </div>
       </footer>
     </div>

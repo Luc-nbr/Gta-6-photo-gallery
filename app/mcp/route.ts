@@ -1,7 +1,7 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { claudeServer } from "@/lib/claude";
 import { isConfigured } from "@/lib/env";
-import { originOf } from "@/lib/origin";
+import { cmsOrigin, siteOrigin } from "@/lib/origin";
 import { publicClient } from "@/lib/supabase/server";
 
 /*
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   }
   if (error) return refuse(502, "De database geeft geen antwoord. Probeer het zo nog eens.");
 
-  const server = claudeServer(key, originOf(request.headers));
+  const server = claudeServer(key, siteOrigin(request.headers), cmsOrigin(request.headers));
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
   await server.connect(transport);
   try {

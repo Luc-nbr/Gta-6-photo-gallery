@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { DayPlanner } from "@/components/admin/day-planner";
 import { today } from "@/lib/dates";
 import { photoAlt, photoUrl } from "@/lib/photo";
 import { getPhotoOfTheDay, getPlannedDays } from "@/lib/queries";
 import { requireAdmin } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Foto van de dag" };
 
 export default async function AdminDailyPage() {
   await requireAdmin();

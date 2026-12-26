@@ -1,13 +1,15 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { createAlbum, deleteAlbum, updateAlbum } from "@/lib/admin-api";
+import { createAlbum, restoreTrash, trashAlbum, updateAlbum } from "@/lib/admin-api";
 import { albumFonts, DEFAULT_FONT, fontStyle } from "@/lib/fonts";
 import { photoUrl } from "@/lib/photo";
 import type { Section } from "@/lib/site";
+import { toast } from "@/lib/toast";
 import type { Album } from "@/lib/types";
 import { Modal } from "./modal";
 import { PhotoPicker } from "./photo-picker";
+import { StatusField } from "./status-field";
 import { useAction } from "./use-action";
 
 export function AlbumEditor({
@@ -26,6 +28,8 @@ export function AlbumEditor({
     id: album?.cover_photo_id ?? null,
     path: album?.cover_thumb_path ?? null,
   });
+  const [published, setPublished] = useState(album?.published_at);
+  const [dirty, setDirty] = useState(false);
   const [newest, setNewest] = useState<string | null>(null);
   const sample = title.trim() || "Albumtitel";
 
@@ -38,21 +42,24 @@ export function AlbumEditor({
       is_featured: form.has("featured"),
       // Alleen meesturen wat verandert, zodat de rest ook zonder de nieuwe kolom werkt.
       ...(font !== (album?.font ?? DEFAULT_FONT) && { font }),
+      ...(published !== album?.published_at && { published_at: published }),
     };
-    const done = await run(() =>
-      album
-        ? updateAlbum(album.id, {
-            ...values,
-            ...(cover.id !== album.cover_photo_id && { cover_photo_id: cover.id }),
-          })
-        : createAlbum({ ...values, section }),
+    const done = await run(
+      () =>
+        album
+          ? updateAlbum(album.id, {
+              ...values,
+              ...(cover.id !== album.cover_photo_id && { cover_photo_id: cover.id }),
+            })
+          : createAlbum({ ...values, section }),
+      "Opgeslagen.",
     );
     if (done) onClose();
   }
 
   return (
-    <Modal title={album ? "Album bewerken" : "Nieuw album"} onClose={onClose}>
-      <form className="album-editor" onSubmit={save}>
+    <Modal title={album ? "Album bewerken" : "Nieuw album"} dirty={dirty} onClose={onClose}>
+      <form className="album-editor" onSubmit={save} onChange={() => setDirty(true)}>
         <div className="album-sample" style={fontStyle(font)} aria-hidden>
           <span className="paper">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -76,6 +83,13 @@ export function AlbumEditor({
             Beschrijving
             <textarea name="description" defaultValue={album?.description} rows={3} />
           </label>
+          <StatusField
+            value={published}
+            onChange={(value) => {
+              setPublished(value);
+              setDirty(true);
+            }}
+          />
           <label className="check">
             <input type="checkbox" name="featured" defaultChecked={album?.is_featured} />
             <span>Uitlichten op de voorpagina</span>
@@ -144,11 +158,17 @@ export function AlbumEditor({
                 className="text-button danger"
                 disabled={busy}
                 onClick={async () => {
-                  if (!window.confirm("Album verwijderen? De foto’s zelf blijven bewaard.")) return;
-                  if (await run(() => deleteAlbum(album.id))) onClose();
+                  const done = await run(async () => {
+                    const kept = await trashAlbum(album.id);
+                    toast({
+                      message: `${album.title} ligt in de prullenbak. De foto’s staan er nog.`,
+                      undo: () => restoreTrash(kept),
+                    });
+                  });
+                  if (done) onClose();
                 }}
               >
-                Album verwijderen
+                Naar prullenbak
               </button>
             )}
           </div>

@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { updateAlbum } from "@/lib/admin-api";
 import { fontStyle } from "@/lib/fonts";
-import { countLabel, photoUrl } from "@/lib/photo";
-import type { Section } from "@/lib/site";
+import { albumPath, countLabel, photoUrl } from "@/lib/photo";
+import { sections, type Section } from "@/lib/site";
+import { statusOf } from "@/lib/status";
 import type { Album } from "@/lib/types";
 import { AlbumEditor } from "./album-editor";
 import { SortableRows } from "./album-order";
-import { SectionTabs } from "./section-tabs";
+import { SiteLink } from "./site-link";
+import { StatusBadge } from "./status-badge";
 import { useAction } from "./use-action";
 
 export function AlbumManager({ section, albums: saved }: { section: Section; albums: Album[] }) {
@@ -41,12 +43,13 @@ export function AlbumManager({ section, albums: saved }: { section: Section; alb
   return (
     <>
       <div className="admin-head">
-        <h1>Albums</h1>
+        <h1 data-section={section}>
+          Albums <small>{sections[section].name}</small>
+        </h1>
         <button type="button" className="button" onClick={() => setEditing("new")}>
           Nieuw album
         </button>
       </div>
-      <SectionTabs path="/admin/albums" current={section} />
       {error && (
         <p className="error" role="alert">
           {error}
@@ -70,9 +73,10 @@ export function AlbumManager({ section, albums: saved }: { section: Section; alb
               <strong className="album-type" style={fontStyle(album.font)}>
                 {album.title}
               </strong>
-              <Link href={`/admin?deel=${section}&album=${album.id}`}>
+              <Link href={`/admin/fotos?deel=${section}&album=${album.id}`}>
                 {countLabel(album.photo_count)}
               </Link>
+              <StatusBadge published={album.published_at} />
             </div>
             <label className="check">
               <input
@@ -87,6 +91,9 @@ export function AlbumManager({ section, albums: saved }: { section: Section; alb
               <span>Uitgelicht</span>
             </label>
             <div className="row-actions">
+              {statusOf(album.published_at) === "online" && album.photo_count > 0 && (
+                <SiteLink path={albumPath(album)}>Bekijken</SiteLink>
+              )}
               <button
                 type="button"
                 className="text-button"
@@ -106,7 +113,7 @@ export function AlbumManager({ section, albums: saved }: { section: Section; alb
                 Omlaag
               </button>
               <Link
-                href={`/admin/albums/${album.id}/verhaal`}
+                href={`/admin/albums/${album.id}/verhaal?deel=${section}`}
                 aria-label={`Verhaal van ${album.title}`}
               >
                 Verhaal

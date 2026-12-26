@@ -15,6 +15,8 @@ export type Photo = {
   color: string;
   is_featured: boolean;
   created_at: string;
+  /** Zie lib/status.ts; ontbreekt zolang de database-update voor het beheer niet is uitgevoerd. */
+  published_at?: string | null;
 };
 
 export type Album = {
@@ -29,6 +31,7 @@ export type Album = {
   font?: string;
   sort_order: number;
   created_at: string;
+  published_at?: string | null;
   photo_count: number;
   cover_thumb_path: string | null;
   cover_large_path: string | null;
@@ -59,4 +62,32 @@ export type Profile = {
   email: string;
   phone: string;
   instagram: string;
+};
+
+/** Iets in de prullenbak; `data` houdt vast wat nodig is om het terug te zetten. */
+export type TrashItem = {
+  id: string;
+  kind: "photo" | "album";
+  title: string;
+  section: Section;
+  thumb_path: string | null;
+  files: string[];
+  deleted_at: string;
+};
+
+/** De cijfers op het overzicht van het beheer. */
+export type SectionStats = {
+  photos: number;
+  drafts: number;
+  planned: number;
+  untitled: number;
+  loose: number;
+  albums: number;
+  draft_albums: number;
+};
+export type CmsStats = {
+  sections: Record<Section, SectionStats>;
+  hidden_stories: { id: string; title: string }[];
+  trash: number;
+  bytes: number;
 };

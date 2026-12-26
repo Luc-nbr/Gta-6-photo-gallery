@@ -4,17 +4,19 @@ import { useState, type FormEvent } from "react";
 import { saveProfile } from "@/lib/admin-api";
 import type { Profile } from "@/lib/types";
 import { useAction } from "./use-action";
+import { useUnsaved } from "./use-unsaved";
 
 export function ProfileForm({ profile }: { profile: Profile }) {
-  const [saved, setSaved] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const { busy, error, run } = useAction();
+  useUnsaved(dirty);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const text = (name: string) => String(form.get(name) ?? "").trim();
-    setSaved(
-      await run(() =>
+    const saved = await run(
+      () =>
         saveProfile({
           intro: text("intro"),
           about: text("about"),
@@ -25,12 +27,13 @@ export function ProfileForm({ profile }: { profile: Profile }) {
             .replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "")
             .replace(/^@|[/?].*$/g, ""),
         }),
-      ),
+      "Opgeslagen. Het staat meteen op de site.",
     );
+    if (saved) setDirty(false);
   }
 
   return (
-    <form className="form profile-form" onSubmit={save} onChange={() => setSaved(false)}>
+    <form className="form profile-form" onSubmit={save} onChange={() => setDirty(true)}>
       <label>
         Eén zin voor op de voorpagina
         <input
@@ -65,7 +68,6 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         <button type="submit" className="button" disabled={busy}>
           {busy ? "Opslaan…" : "Opslaan"}
         </button>
-        <p role="status">{saved && "Opgeslagen."}</p>
       </div>
     </form>
   );

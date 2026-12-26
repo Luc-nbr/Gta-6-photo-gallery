@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { ProfileForm } from "@/components/admin/profile-form";
 import { getProfile } from "@/lib/queries";
 import { requireAdmin } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Over jou" };
 
 export default async function AdminProfilePage() {
   await requireAdmin();

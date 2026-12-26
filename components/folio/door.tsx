@@ -6,7 +6,17 @@ import { enter } from "@/app/(portfolio)/gta/toegang/actions";
 import { prefersCalm } from "@/lib/playful";
 import { Envelope } from "./envelope";
 
-export function Door({ to, email, inside }: { to: string; email: string; inside: boolean }) {
+export function Door({
+  to,
+  text,
+  email,
+  inside,
+}: {
+  to: string;
+  text: string;
+  email: string;
+  inside: boolean;
+}) {
   const [state, action, busy] = useActionState(enter, {});
   const code = useRef<HTMLInputElement>(null);
 
@@ -45,11 +55,7 @@ export function Door({ to, email, inside }: { to: string; email: string; inside:
       <Envelope open={Boolean(state.open)} />
       <div>
         <h1>{state.open ? "Het zegel is verbroken" : "Deze envelop is verzegeld"}</h1>
-        {!state.open && (
-          <p className="folio-lead">
-            Hierin zitten mijn foto’s uit GTA 6. Je komt binnen met je eigen code, vanaf 18 jaar.
-          </p>
-        )}
+        {!state.open && <p className="folio-lead">{text}</p>}
         <form action={action} className="door-form" inert={Boolean(state.open)}>
           <input type="hidden" name="naar" value={to} />
           <label>

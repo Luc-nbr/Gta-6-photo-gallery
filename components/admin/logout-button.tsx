@@ -11,7 +11,7 @@ export function LogoutButton() {
       className="text-button"
       onClick={async () => {
         await browserClient().auth.signOut();
-        router.replace("/");
+        router.replace("/admin/login");
         router.refresh();
       }}
     >

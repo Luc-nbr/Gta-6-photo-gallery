@@ -14,6 +14,7 @@ type Item = {
   message?: string;
   albumId: string | null;
   keepOriginal: boolean;
+  draft: boolean;
 };
 
 const PARALLEL = 2;
@@ -38,6 +39,7 @@ export function Uploader({
   const [items, setItems] = useState<Item[]>([]);
   const [albumId, setAlbumId] = useState(defaultAlbum);
   const [keepOriginal, setKeepOriginal] = useState(false);
+  const [draft, setDraft] = useState(false);
   const [dragging, setDragging] = useState(false);
   const started = useRef(new Set<string>());
 
@@ -88,6 +90,7 @@ export function Uploader({
         message: problem,
         albumId: albumId || null,
         keepOriginal,
+        draft,
       };
     });
     if (added.length === 0) return;
@@ -153,6 +156,17 @@ export function Uploader({
               </option>
             ))}
           </select>
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={draft}
+            onChange={(event) => setDraft(event.target.checked)}
+          />
+          <span>
+            Eerst als concept
+            <small>Dan staan ze nog niet op de site.</small>
+          </span>
         </label>
         {/* Portfoliobestanden zijn openbaar; daar komt het volle origineel dus niet bij. */}
         {section === "gta" && (

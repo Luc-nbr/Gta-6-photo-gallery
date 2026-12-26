@@ -27,7 +27,7 @@ export default async function FlightAlbumPage({ params, searchParams }: Props) {
   if (!album) notFound();
   const page = pageNumber((await searchParams).pagina);
   const [{ photos, pages }, story] = await Promise.all([
-    getPhotoPage("flightsim", page, album.id),
+    getPhotoPage("flightsim", page, { album: album.id }),
     getStory(album),
   ]);
   return (

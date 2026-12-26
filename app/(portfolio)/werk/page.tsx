@@ -5,21 +5,25 @@ import { TornPrint } from "@/components/folio/torn-print";
 import { Letters } from "@/components/letters";
 import { Pager } from "@/components/pager";
 import { albumPath, countLabel, photoUrl } from "@/lib/photo";
-import { getAlbums, getPhotoPage, pageNumber } from "@/lib/queries";
+import { getAlbums, getPhotoPage, getTexts, pageNumber } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Werk" };
 
 export default async function WorkPage({ searchParams }: PageProps<"/werk">) {
   const page = pageNumber((await searchParams).pagina);
-  const [albums, { photos, total, pages }] = await Promise.all([
+  const [albums, { photos, total, pages }, texts] = await Promise.all([
     getAlbums("portfolio", { withPhotos: true }),
     getPhotoPage("portfolio", page),
+    getTexts(),
   ]);
   return (
     <div className="wrap folio-page">
       <h1>
         <Letters text="Werk" />
       </h1>
+      {page === 1 && total > 0 && texts["werk.intro"] && (
+        <p className="folio-lead">{texts["werk.intro"]}</p>
+      )}
       {total === 0 && <p className="folio-lead">Hier hangt nog niets. Kom gauw terug.</p>}
       {page === 1 && albums.length > 0 && (
         <ul className="covers">

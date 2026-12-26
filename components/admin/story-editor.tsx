@@ -10,6 +10,7 @@ import type { Album } from "@/lib/types";
 import { SortableRows } from "./album-order";
 import { PhotoPicker } from "./photo-picker";
 import { useAction } from "./use-action";
+import { useUnsaved } from "./use-unsaved";
 
 export function StoryEditor({ album, saved }: { album: Album; saved: Story | null }) {
   const [story, setStory] = useState<Story>(
@@ -22,12 +23,7 @@ export function StoryEditor({ album, saved }: { album: Album; saved: Story | nul
   const theme = themeId(story.theme);
 
   // Niet per ongeluk een half geschreven verhaal kwijtraken.
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useUnsaved(dirty);
 
   function change(values: Partial<Story>) {
     setStory({ ...story, ...values });

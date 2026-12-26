@@ -25,7 +25,7 @@ export default async function SeriePage({ params, searchParams }: PageProps<"/we
   if (!album) notFound();
   const page = pageNumber((await searchParams).pagina);
   const [{ photos, pages }, story] = await Promise.all([
-    getPhotoPage("portfolio", page, album.id),
+    getPhotoPage("portfolio", page, { album: album.id }),
     getStory(album),
   ]);
   return (

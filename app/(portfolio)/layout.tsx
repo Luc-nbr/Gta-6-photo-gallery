@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import "@fontsource/sansita/latin-400.css";
 import "@fontsource/sansita/latin-ext-400.css";
@@ -7,12 +8,16 @@ import { NavLink } from "@/components/folio/nav-link";
 import { Pencil } from "@/components/folio/pencil";
 import { RoughEdges } from "@/components/folio/wordmark";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { getProfile } from "@/lib/queries";
+import { getProfile, getTexts } from "@/lib/queries";
 import { site } from "@/lib/site";
 import "./portfolio.css";
 
 // Altijd actueel: een nieuwe upload staat direct online.
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { description: (await getTexts())["portfolio.google"] };
+}
 
 export default async function PortfolioLayout({ children }: { children: React.ReactNode }) {
   const profile = await getProfile();
@@ -51,9 +56,6 @@ export default async function PortfolioLayout({ children }: { children: React.Re
             Instagram
           </a>
         )}
-        <Link href="/admin" className="pencil-link">
-          Beheer
-        </Link>
       </footer>
       <Pencil />
       <RoughEdges />

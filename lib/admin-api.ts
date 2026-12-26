@@ -1,9 +1,9 @@
-import { fileSpot, photoFiles } from "./photo";
+import { fileSpot } from "./photo";
 import { processImage } from "./process-image";
 import { STORY_PHOTO, type Story, type StoryPhoto } from "./story";
 import type { Section } from "./site";
 import { browserClient } from "./supabase/client";
-import type { Album, Photo, Profile } from "./types";
+import type { Album, Photo, Profile, TrashItem } from "./types";
 
 /*
  * Alle wijzigingen gaan rechtstreeks van de browser naar Supabase. De beveiliging
@@ -17,13 +17,15 @@ function check(error: { message: string; code?: string } | null) {
   }
   // De kolom, tabel of functie bestaat nog niet.
   if (["PGRST202", "PGRST204", "PGRST205"].includes(error.code ?? "")) {
-    const file = /guest|profile/.test(error.message)
-      ? "20261229000000_ruigrok.sql"
-      : /claude/.test(error.message)
-        ? "20261228000000_claude.sql"
-        : /stor(y|ies)/.test(error.message)
-          ? "20261227000000_verhalen.sql"
-          : "20261226000000_albums_en_fototafel.sql";
+    const file = /published_at|trash|site_texts/.test(error.message)
+      ? "20261231000000_beheer.sql"
+      : /guest|profile/.test(error.message)
+        ? "20261229000000_ruigrok.sql"
+        : /claude/.test(error.message)
+          ? "20261228000000_claude.sql"
+          : /stor(y|ies)/.test(error.message)
+            ? "20261227000000_verhalen.sql"
+            : "20261226000000_albums_en_fototafel.sql";
     throw new Error(`Je database mist een update. Voer ${file} uit in de SQL Editor van Supabase.`);
   }
   if (error.code === "23514" && /_section_/.test(error.message)) {
@@ -63,7 +65,7 @@ async function removeFiles(paths: string[]) {
 
 export async function uploadPhoto(
   file: File,
-  options: { section: Section; albumId: string | null; keepOriginal: boolean },
+  options: { section: Section; albumId: string | null; keepOriginal: boolean; draft: boolean },
 ) {
   const image = await processImage(file);
   const supabase = browserClient();
@@ -95,6 +97,8 @@ export async function uploadPhoto(
       width: image.width,
       height: image.height,
       color: image.color,
+      // Zonder keuze zet de database hem meteen online.
+      ...(options.draft && { published_at: null }),
     });
     check(error);
   } catch (error) {
@@ -106,7 +110,9 @@ export async function uploadPhoto(
 
 export async function updatePhotos(
   ids: string[],
-  values: Partial<Pick<Photo, "title" | "caption" | "location" | "album_id" | "is_featured">>,
+  values: Partial<
+    Pick<Photo, "title" | "caption" | "location" | "album_id" | "is_featured" | "published_at">
+  >,
 ) {
   const { data, error } = await browserClient()
     .from("photos")
@@ -117,21 +123,75 @@ export async function updatePhotos(
   checkRows(data, ids.length);
 }
 
-export async function deletePhotos(photos: Photo[]) {
-  const supabase = browserClient();
-  const { data, error } = await supabase
-    .from("photos")
-    .delete()
-    .in(
-      "id",
-      photos.map((photo) => photo.id),
-    )
-    .select("id");
+/** Naar de prullenbak; geeft terug waarmee je het weer ongedaan maakt. */
+export async function trashPhotos(ids: string[]) {
+  const { data, error } = await browserClient().rpc("trash_photos", { photo_ids: ids });
   check(error);
-  const deleted = new Set((data ?? []).map((row) => row.id));
-  const paths = photos.filter((photo) => deleted.has(photo.id)).flatMap(photoFiles);
-  check(await removeFiles(paths));
-  checkRows(data, photos.length);
+  checkRows(data, ids.length);
+  return data as string[];
+}
+
+export async function trashAlbum(id: string) {
+  const { data, error } = await browserClient().rpc("trash_album", { album: id });
+  check(error);
+  checkRows(data, 1);
+  return data as string[];
+}
+
+export async function restoreTrash(ids: string[]) {
+  const { data, error } = await browserClient().rpc("restore_trash", { trash_ids: ids });
+  check(error);
+  if (data !== ids.length) throw new Error("Dit staat niet meer in de prullenbak.");
+}
+
+/** Voorgoed weg. Eerst de bestanden: lukt dat niet, dan blijft het in de prullenbak staan. */
+export async function destroyTrash(items: TrashItem[]) {
+  for (let from = 0; from < items.length; from += 50) {
+    const part = items.slice(from, from + 50);
+    check(await removeFiles(part.flatMap((item) => item.files)));
+    const { data, error } = await browserClient()
+      .from("trash")
+      .delete()
+      .in(
+        "id",
+        part.map((item) => item.id),
+      )
+      .select("id");
+    check(error);
+    checkRows(data, part.length);
+  }
+}
+
+/** Slaat op wat afwijkt van de standaardtekst; een lege waarde zet de standaard terug. */
+export async function saveTexts(values: { key: string; value: string }[]) {
+  const table = () => browserClient().from("site_texts");
+  const own = values.filter(({ value }) => value !== "");
+  const standard = values.filter(({ value }) => value === "").map(({ key }) => key);
+  if (own.length > 0) check((await table().upsert(own)).error);
+  if (standard.length > 0) check((await table().delete().in("key", standard)).error);
+}
+
+export async function changePassword(current: string, next: string) {
+  const { auth } = browserClient();
+  const { data } = await auth.getUser();
+  if (!data.user?.email) throw new Error("Je bent uitgelogd. Log opnieuw in.");
+  const { error: wrong } = await auth.signInWithPassword({
+    email: data.user.email,
+    password: current,
+  });
+  if (wrong) throw new Error("Je huidige wachtwoord klopt niet.");
+  const { error } = await auth.updateUser({ password: next });
+  if (error) {
+    throw new Error(
+      error.code === "same_password"
+        ? "Dit is je huidige wachtwoord. Kies een ander."
+        : error.code === "weak_password"
+          ? "Dit wachtwoord is te makkelijk te raden. Maak het langer."
+          : `Wijzigen lukt niet: ${error.message}`,
+    );
+  }
+  // Andere apparaten moeten met het nieuwe wachtwoord opnieuw inloggen.
+  await auth.signOut({ scope: "others" });
 }
 
 function slugify(title: string) {
@@ -145,7 +205,7 @@ function slugify(title: string) {
   );
 }
 
-type AlbumValues = Pick<Album, "title" | "description" | "is_featured" | "font">;
+type AlbumValues = Pick<Album, "title" | "description" | "is_featured" | "font" | "published_at">;
 
 export const PICK_PAGE = 48;
 export type PickPhoto = StoryPhoto;
@@ -183,12 +243,6 @@ export async function updateAlbum(
     .update(values)
     .eq("id", id)
     .select("id");
-  check(error);
-  checkRows(data, 1);
-}
-
-export async function deleteAlbum(id: string) {
-  const { data, error } = await browserClient().from("albums").delete().eq("id", id).select("id");
   check(error);
   checkRows(data, 1);
 }

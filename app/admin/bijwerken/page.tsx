@@ -1,6 +1,6 @@
 export default function UpdatePage() {
   return (
-    <main className="wrap notice">
+    <main className="login">
       <h1>Eerst de database bijwerken</h1>
       <p>
         Voer <code>20261229000000_ruigrok.sql</code> uit in de SQL Editor van Supabase. Tot die tijd

@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { albumPath, fileSpot } from "./photo";
 import { sections, site } from "./site";
+import { statusOf } from "./status";
 import { MAX_SCENES, storyThemes } from "./story";
 import { publicClient } from "./supabase/server";
 import type { Album } from "./types";
@@ -44,7 +45,7 @@ const json = (value: unknown) => ({
   content: [{ type: "text" as const, text: JSON.stringify(value, null, 1) }],
 });
 
-export function claudeServer(key: string, origin: string) {
+export function claudeServer(key: string, origin: string, cms: string) {
   const server = new McpServer(
     { name: "leonida", title: site.name, version: "1.0.0" },
     {
@@ -89,7 +90,7 @@ export function claudeServer(key: string, origin: string) {
       opgeslagen: summary(story),
       bekijken: visible
         ? `${origin}${albumPath(album)}/verhaal`
-        : `${origin}/admin/albums/${album.id}/verhaal (nog verborgen; alleen de beheerder ziet het)`,
+        : `${cms}/admin/albums/${album.id}/verhaal (nog verborgen; alleen de beheerder ziet het)`,
     });
   }
 
@@ -113,17 +114,20 @@ export function claudeServer(key: string, origin: string) {
       ]);
       check(albums.error);
       return json(
-        (albums.data ?? []).map(({ id, section, slug, title, description, photo_count }) => {
-          const story = all.find((item) => item.album_id === id);
-          return {
-            album: slug,
-            onderdeel: sections[section].name,
-            titel: title,
-            beschrijving: description,
-            fotos: photo_count,
-            verhaal: story ? summary(story) : null,
-          };
-        }),
+        (albums.data ?? []).map(
+          ({ id, section, slug, title, description, photo_count, published_at }) => {
+            const story = all.find((item) => item.album_id === id);
+            return {
+              album: slug,
+              onderdeel: sections[section].name,
+              titel: title,
+              beschrijving: description,
+              status: statusOf(published_at),
+              fotos: photo_count,
+              verhaal: story ? summary(story) : null,
+            };
+          },
+        ),
       );
     },
   );
