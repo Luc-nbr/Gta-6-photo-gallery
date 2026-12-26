@@ -8,8 +8,11 @@ const isDark = () =>
     ? document.documentElement.dataset.theme === "dark"
     : window.matchMedia("(prefers-color-scheme: dark)").matches;
 
-/** Tekent de titel zo groot mogelijk op een doorzichtig vel, dat daarna in de wolken staat. */
-function lettering(title: string, narrow: boolean) {
+/**
+ * Tekent de titel op een doorzichtig vel, dat daarna in de wolken staat. Het vel krijgt meer
+ * punten dan het scherm er straks voor nodig heeft; zo blijven de randen van de letters strak.
+ */
+function lettering(title: string, narrow: boolean, across: number) {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d")!;
   const font = `700 ${200}px "B612"`;
@@ -22,14 +25,20 @@ function lettering(title: string, narrow: boolean) {
     else lines.push(word);
   }
   const width = Math.max(...lines.map((line) => context.measureText(line).width));
-  canvas.width = Math.min(2048, Math.ceil(width) + 24);
-  canvas.height = lines.length * 190 + 60;
-  const scale = Math.min(1, canvas.width / (width + 24));
+  const wide = width + 24;
+  const high = lines.length * 190 + 60;
+  const scale = Math.min(
+    (across * 1.5) / wide,
+    4096 / Math.max(wide, high),
+    Math.sqrt(8e6 / (wide * high)),
+  );
+  canvas.width = Math.round(wide * scale);
+  canvas.height = Math.round(high * scale);
   context.scale(scale, scale);
   context.font = font;
   context.textAlign = "center";
   context.fillStyle = "#fff";
-  lines.forEach((line, index) => context.fillText(line, (width + 24) / 2, 170 + index * 190));
+  lines.forEach((line, index) => context.fillText(line, wide / 2, 170 + index * 190));
   return canvas;
 }
 
@@ -126,12 +135,14 @@ export function Sky({
     let shown = "";
     function size() {
       const box = element!.getBoundingClientRect();
-      const sharp = Math.min(devicePixelRatio, 1.75);
-      sky!.resize(Math.round(box.width * sharp), Math.round(box.height * sharp));
+      // Zo scherp als het scherm aankan, met een grens voor heel grote schermen.
+      const sharp = Math.min(devicePixelRatio, 3, Math.sqrt(12e6 / (box.width * box.height)));
+      const across = Math.round(box.width * sharp);
+      sky!.resize(across, Math.round(box.height * sharp));
       const narrow = box.width < box.height;
-      if (title && shown !== String(narrow)) {
-        shown = String(narrow);
-        sky!.setWords(lettering(title, narrow));
+      if (title && shown !== `${narrow} ${across}`) {
+        shown = `${narrow} ${across}`;
+        sky!.setWords(lettering(title, narrow, across));
       }
       render();
     }

@@ -149,7 +149,11 @@ void main() {
     vec3 hit = eye + d * (board.x / d.z);
     vec2 spot = vec2((hit.x - eye.x) / board.y + 0.5, (hit.y - board.w) / board.z);
     if (all(greaterThan(spot, vec2(0.0))) && all(lessThan(spot, vec2(1.0)))) {
-      float ink = texture(words, vec2(spot.x, 1.0 - spot.y)).a * low.a;
+      float ink = texture(words, vec2(spot.x, 1.0 - spot.y), -0.5).a;
+      // De wolk voor de letters iets uitsmeren; losse wolkenpunten zouden de letters korrelig maken.
+      vec2 smear = 1.3 / vec2(textureSize(clouds, 0));
+      ink *= 0.2 * (low.a + texture(clouds, at / size + smear).a + texture(clouds, at / size - smear).a
+        + texture(clouds, at / size + smear * vec2(1.0, -1.0)).a + texture(clouds, at / size - smear * vec2(1.0, -1.0)).a);
       vec3 paint = mix(vec3(1.0), vec3(1.0, 0.86, 0.5), night);
       colour = mix(colour, paint, ink);
     }
@@ -249,6 +253,7 @@ export function createSky(canvas: HTMLCanvasElement): Sky | null {
   );
   const low = texture(gl.CLAMP_TO_EDGE);
   const words = texture(gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   const buffer = gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, low, 0);
@@ -288,6 +293,7 @@ export function createSky(canvas: HTMLCanvasElement): Sky | null {
       if (!source) return;
       gl.bindTexture(gl.TEXTURE_2D, words);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      gl.generateMipmap(gl.TEXTURE_2D);
     },
     ease() {
       if (budget < 60_000) return false;
