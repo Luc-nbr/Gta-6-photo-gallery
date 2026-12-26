@@ -12,7 +12,7 @@ varying vec2 v;
 uniform sampler2D from, to;
 uniform vec2 fromFit, toFit, mouse, drag, origin;
 uniform float hasFrom, progress, aspect, light;
-uniform vec3 paper;
+uniform vec3 paper, tone;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){
@@ -22,7 +22,7 @@ float noise(vec2 p){
 float fbm(vec2 p){ return noise(p) * .55 + noise(p * 2.1 + 7.) * .28 + noise(p * 4.7 + 3.) * .17; }
 vec3 gold(vec3 c){
   float l = dot(c, vec3(.299, .587, .114));
-  return l < .5 ? mix(vec3(.05,.04,.02), vec3(.71,.53,.22), l * 2.) : mix(vec3(.71,.53,.22), vec3(1.,.94,.78), l * 2. - 1.);
+  return l < .5 ? mix(tone * .07, tone, l * 2.) : mix(tone, mix(tone, vec3(1.), .78), l * 2. - 1.);
 }
 void main(){
   vec2 square = vec2(aspect, 1.);
@@ -45,7 +45,7 @@ void main(){
   mat2 turn = mat2(.8, .6, -.6, .8);
   float flakes = smoothstep(.36, .66, fbm(turn * grid * 21. + warp) * .8 + noise(turn * turn * grid * 210.) * .2);
   float edge = wet * (1. - smoothstep(.012, .075, behind)) * (1. - smoothstep(.9, 1., progress));
-  print = mix(print, mix(vec3(.62,.44,.15), vec3(1.,.9,.62), flakes), edge * (.45 + .55 * flakes));
+  print = mix(print, mix(tone * .84, mix(tone, vec3(1.), .66), flakes), edge * (.45 + .55 * flakes));
   gl_FragColor = vec4(print * (1. + near * light * .13), 1.);
 }`;
 
@@ -99,6 +99,7 @@ export function createDeveloper(canvas: HTMLCanvasElement): Developer | null {
     aspect: at("aspect"),
     light: at("light"),
     paper: at("paper"),
+    tone: at("tone"),
   };
 
   let from: Loaded | null = null;
@@ -188,10 +189,14 @@ export function createDeveloper(canvas: HTMLCanvasElement): Developer | null {
       if (from) gl.deleteTexture(from.texture);
       from = to;
       to = loaded;
-      const [r, g, b] = (
-        getComputedStyle(canvas).backgroundColor.match(/[\d.]+/g) ?? [0, 0, 0]
-      ).map(Number);
-      gl.uniform3f(uniform.paper, r / 255, g / 255, b / 255);
+      const style = getComputedStyle(canvas);
+      for (const [place, colour] of [
+        [uniform.paper, style.backgroundColor],
+        [uniform.tone, style.color],
+      ] as const) {
+        const [r, g, b] = (colour.match(/[\d.]+/g) ?? [0, 0, 0]).map(Number);
+        gl.uniform3f(place, r / 255, g / 255, b / 255);
+      }
       gl.uniform2f(uniform.origin, origin[0], origin[1]);
       duration = from ? 2200 : 3000;
       started = performance.now();

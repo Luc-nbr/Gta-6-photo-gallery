@@ -1,0 +1,262 @@
+/*
+ * GTA 6 als Vice City. Overdag Ocean Drive: schelproze muren, turkoois water en flamingo.
+ * In het donker is de zon net onder en gaan de neonletters aan. De kleuren gelden voor de
+ * hele pagina, zodat ook lightbox, loep en tape meedoen.
+ */
+body:has(.vice) {
+  --bg: light-dark(#fff1e8, #170a1f);
+  --panel: light-dark(#ffe0d8, #26122f);
+  --field: light-dark(#ffffff, #1f0f29);
+  --ink: light-dark(#2d1029, #ffeef1);
+  --soft: light-dark(#74486a, #cfa9c4);
+  --line: light-dark(#f3bfb8, #4a2552);
+  --gold: light-dark(#3cc4ba, #2fd0c3);
+  --gold-bright: light-dark(#6adbd1, #74efe3);
+  --gold-text: light-dark(#096a68, #5fe9dc);
+  --gold-deep: light-dark(#0d8581, #17928b);
+  --on-gold: #1c0a22;
+  --title: light-dark(#cf1763, #ff5c9d);
+  --paper: #fffaf4;
+  --flamingo: light-dark(#ff7d9c, #e02f74);
+  --sun: #ffd04a;
+  --display: "Tilt Neon", "Trebuchet MS", sans-serif;
+}
+.vice {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  position: relative;
+}
+.vice .stage canvas {
+  color: #e2447f;
+}
+
+/* ------------------------------------------------------------------- neon */
+
+/* Overdag zijn het glazen buizen op een muur, 's avonds staat er stroom op. */
+.vice :is(h1, h2) {
+  letter-spacing: -0.015em;
+  --buzz: light-dark(transparent, rgb(255 42 126 / 0.85));
+  --haze: light-dark(transparent, rgb(255 42 126 / 0.42));
+  --cast: light-dark(rgb(140 30 80 / 0.2), rgb(0 0 0 / 0.5));
+  color: light-dark(#cf1763, #ffe1ec);
+  text-shadow:
+    0 0 0.035em var(--buzz),
+    0 0 0.1em var(--buzz),
+    0 0 0.34em var(--haze),
+    0.028em 0.045em 0.02em var(--cast);
+}
+.vice :is(h1, h2).cool {
+  --buzz: light-dark(transparent, rgb(0 214 200 / 0.8));
+  --haze: light-dark(transparent, rgb(0 214 200 / 0.36));
+  color: light-dark(#096a68, #dcfffb);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vice .table .word {
+    animation: strike 1.1s calc(0.25s + var(--late, 0s)) backwards;
+  }
+  .vice .table .word:nth-child(2) {
+    --late: 0.35s;
+  }
+  .vice .table .word:nth-child(3) {
+    --late: 0.2s;
+  }
+  .vice .table .word:nth-child(4) {
+    --late: 0.65s;
+  }
+  /* Eén buis maakt al jaren slecht contact. */
+  .vice .table .word:nth-child(2) > span:nth-child(3):not(.hop) {
+    animation: loose 9s 4s infinite;
+  }
+}
+@keyframes strike {
+  0%,
+  12%,
+  20%,
+  38% {
+    opacity: 0.16;
+  }
+  13%,
+  19%,
+  39%,
+  47% {
+    opacity: 1;
+  }
+  48%,
+  58% {
+    opacity: 0.4;
+  }
+  59% {
+    opacity: 1;
+  }
+}
+@keyframes loose {
+  0%,
+  91%,
+  93%,
+  96%,
+  100% {
+    opacity: 1;
+  }
+  92%,
+  94%,
+  95% {
+    opacity: 0.35;
+  }
+}
+
+/* -------------------------------------------------------------------- kust */
+
+.shore {
+  position: relative;
+  background: var(--bg);
+}
+.shore > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.vice:has(.shore) .site-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+}
+.vice .site-header a:not(.tape, .brand) {
+  font-weight: 600;
+}
+.vice:has(.shore) .theme-toggle {
+  margin-right: 0;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.vice .table {
+  height: 100svh;
+  max-height: calc(60vw + 680px);
+}
+.vice .table h1 {
+  top: 13%;
+  font-size: min(13.5vw, 21svh);
+  line-height: 0.92;
+}
+.vice .table-print[data-slot="0"] {
+  --top: 53%;
+  --width: min(50vw, calc(60svh * var(--ratio)));
+}
+.vice .table-print[data-slot="2"] {
+  --top: 21%;
+}
+.vice .table-print[data-slot="5"] {
+  --left: 45%;
+  --top: 14%;
+}
+@media (max-width: 480px) {
+  .vice .site-header {
+    gap: 0 6px;
+  }
+  .vice .brand {
+    font-size: 1.25rem;
+  }
+  .vice .site-header nav {
+    gap: 0 5px;
+  }
+  .vice .site-header nav a {
+    padding-inline: 0;
+    font-size: 0.9rem;
+  }
+  .vice .site-header nav .tape {
+    padding-inline: 9px;
+  }
+  .vice:has(.shore) .theme-toggle {
+    width: 38px;
+    height: 38px;
+    margin-right: -5px;
+  }
+}
+@media (max-width: 760px) {
+  .vice .table h1 {
+    top: 9%;
+    font-size: min(21vw, 12svh);
+  }
+  .vice .table-print[data-slot="0"] {
+    --top: 64%;
+    --width: min(80vw, calc(42svh * var(--ratio)));
+  }
+}
+
+/* ------------------------------------------------- art deco: tape en zegel */
+
+/* Afgeschuinde hoeken, zoals de luifels aan Ocean Drive. */
+.vice .tape {
+  --cut: 11px;
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+  rotate: none;
+}
+.vice .tape:hover {
+  rotate: -1.6deg;
+}
+.vice .seal {
+  background: var(--sun);
+}
+.vice .grid .print-label {
+  background: var(--sun);
+}
+
+/* De drie strepen die langs elke deco-gevel lopen. */
+.vice .section-head {
+  position: relative;
+  padding-top: 46px;
+}
+.vice .section-head::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--gutter) * -1);
+  width: min(72%, 900px);
+  height: 22px;
+  border-radius: 0 11px 11px 0;
+  background: linear-gradient(
+    var(--flamingo) 0 4px,
+    transparent 4px 9px,
+    var(--gold) 9px 13px,
+    transparent 13px 18px,
+    var(--sun) 18px
+  );
+}
+.vice .favourites {
+  background: var(--flamingo);
+  --on-gold: #2d1029;
+}
+.vice .favourites h2 {
+  color: #fff6ee;
+  text-shadow:
+    0 0 0.1em light-dark(transparent, rgb(255 246 238 / 0.7)),
+    0.028em 0.05em 0.02em rgb(90 0 40 / 0.45);
+}
+.vice .tray {
+  background: repeating-conic-gradient(#1c0a22 0 1.3deg, #5a2350 1.3deg 1.7deg);
+}
+.vice .tray::after {
+  background: #1c0a22;
+}
+.vice .album-hero h1 {
+  -webkit-text-stroke-color: light-dark(#fff1e8, transparent);
+}
+.vice .site-footer {
+  background: var(--gold);
+}
+.vice .af i {
+  border-color: #74efe3;
+}
+.vice .back dl div {
+  border-color: #f0b9b4;
+}

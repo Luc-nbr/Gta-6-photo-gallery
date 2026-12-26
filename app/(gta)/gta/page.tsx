@@ -4,6 +4,7 @@ import { Letters } from "@/components/letters";
 import { PhotoGrid } from "@/components/photo-grid";
 import { PhotoTable } from "@/components/photo-table";
 import { SlideWheel } from "@/components/slide-wheel";
+import { Coast } from "@/components/vice/coast";
 import { formatDay, today } from "@/lib/dates";
 import {
   getAlbums,
@@ -37,15 +38,17 @@ export default async function GtaPage() {
   const loose = table.filter((photo) => photo.id !== daily.id).slice(0, TABLE_PHOTOS);
   return (
     <>
-      <PhotoTable
-        photos={[daily, ...loose]}
-        day={formatDay(today(), { day: "numeric", month: "short" }).replace(".", "")}
-      />
+      <Coast>
+        <PhotoTable
+          photos={[daily, ...loose]}
+          day={formatDay(today(), { day: "numeric", month: "short" }).replace(".", "")}
+        />
+      </Coast>
 
       {albums.length > 0 && (
         <section className="wrap section">
           <div className="section-head">
-            <h2>
+            <h2 className="cool">
               <Letters text="Pak een album" />
             </h2>
             <Link href="/gta/albums" className="tape">

@@ -1,5 +1,7 @@
 "use client";
 
+import { isDark } from "@/lib/theme";
+
 function setTheme(theme: string) {
   document.documentElement.dataset.theme = theme;
   try {
@@ -20,10 +22,7 @@ function iris(x: number, y: number, radius: number, turn: number) {
 
 function toggle(button: HTMLElement) {
   const root = document.documentElement;
-  const dark = root.dataset.theme
-    ? root.dataset.theme === "dark"
-    : window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const next = dark ? "light" : "dark";
+  const next = isDark() ? "light" : "dark";
   if (
     !document.startViewTransition ||
     window.matchMedia("(prefers-reduced-motion: reduce)").matches

@@ -223,7 +223,7 @@ function PhotoEditor({
               {
                 {
                   gta: "Favoriet op de voorpagina",
-                  flightsim: "Achter een raampje op de voorpagina",
+                  flightsim: "Op de bagageband op de voorpagina",
                   portfolio: "Op de stapel op de voorpagina",
                 }[photo.section]
               }

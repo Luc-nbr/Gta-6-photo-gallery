@@ -1,12 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { isDark } from "@/lib/theme";
 import { createSky } from "./sky-gl";
-
-const isDark = () =>
-  document.documentElement.dataset.theme
-    ? document.documentElement.dataset.theme === "dark"
-    : window.matchMedia("(prefers-color-scheme: dark)").matches;
 
 /**
  * Tekent de titel op een doorzichtig vel, dat daarna in de wolken staat. Het vel krijgt meer
@@ -86,6 +82,8 @@ export function Sky({
       const down = Math.min(1, Math.max(0, -box.top / run));
       const height = descend ? 2.75 - 2.6 * down * down * (3 - 2 * down) : 2.75 - down * 0.6;
       area!.style.setProperty("--down", down.toFixed(3));
+      // Achter dichte mist is er niets te zien; dan hoeft er ook niets gerekend te worden.
+      if (descend && !calm && down > 0.95) return;
       sky!.draw({
         time,
         eye: [drift, height, time * 0.55],

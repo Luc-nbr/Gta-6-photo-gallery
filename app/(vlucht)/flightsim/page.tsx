@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Altimeter } from "@/components/flight/altimeter";
-import { Cabin } from "@/components/flight/cabin";
+import { Belt } from "@/components/flight/belt";
 import { Flaps } from "@/components/flight/flaps";
 import { Sky } from "@/components/flight/sky";
 import { PhotoRows } from "@/components/folio/photo-rows";
@@ -23,7 +23,7 @@ export default async function FlightPage({ searchParams }: PageProps<"/flightsim
     getLatestPhotos("flightsim", 8),
     getPhotoPage("flightsim", page),
   ]);
-  const windows = featured.length > 0 ? featured : latest;
+  const bags = featured.length > 0 ? featured : latest;
 
   return (
     <>
@@ -35,7 +35,7 @@ export default async function FlightPage({ searchParams }: PageProps<"/flightsim
       {total === 0 && (
         <p className="wrap flight-quiet">Er is nog niets opgestegen. De eerste foto’s volgen.</p>
       )}
-      {page === 1 && windows.length > 0 && <Cabin photos={windows} />}
+      {page === 1 && bags.length > 0 && <Belt photos={bags} />}
 
       {page === 1 && albums.length > 0 && (
         <section className="wrap flight-part">

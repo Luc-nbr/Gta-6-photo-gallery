@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FocusFrame } from "@/components/focus-frame";
 import { ThemeToggle } from "@/components/theme-toggle";
+import "./vice.css";
 
 // Per bezoeker en altijd actueel; en niets hiervan hoort in een zoekmachine.
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function GtaLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <div className="vice">
       <a href="#inhoud" className="skip">
         Naar de inhoud
       </a>
@@ -42,6 +43,6 @@ export default function GtaLayout({ children }: { children: React.ReactNode }) {
         </div>
       </footer>
       <FocusFrame />
-    </>
+    </div>
   );
 }

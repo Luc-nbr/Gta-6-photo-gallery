@@ -382,7 +382,9 @@ a:hover > * > .seal,
   height: 100%;
   object-fit: cover;
 }
+/* De tekstkleur is de toon waarin een afdruk opkomt. */
 .stage canvas {
+  color: #b58738;
   background-color: var(--bg);
 }
 /* De gewone foto wacht even op de animatie, maar verschijnt altijd. */

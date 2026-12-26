@@ -5,9 +5,10 @@ Next.js-site met Supabase voor database, inloggen en opslag van de foto's. De si
 - **Portfolio** (`/`, openbaar): een stapel afdrukken die zich voor je ogen ontwikkelen, series als stroken die je
   opzij trekt, **Werk** met alle series en foto's, en **Over mij** met je eigen tekst en contactgegevens
 - **Flightsim** (`/flightsim`, openbaar): je begint boven een wolkendek dat meebeweegt met je muis, zakt al scrollend
-  door de wolken en landt op de baan. Foto's zitten achter vliegtuigraampjes met een schuifje, albums staan op een
-  klapperend vertrekbord
-- **GTA 6** (`/gta`, 18+ en alleen voor de gastenlijst): een fototafel met de foto van de dag, albums als stapeltjes,
+  door de wolken en landt op de baan. Foto's rijden heel en onbijgesneden voorbij op een bagageband, albums staan op
+  een klapperend vertrekbord
+- **GTA 6** (`/gta`, 18+ en alleen voor de gastenlijst): het strand van Vice City,
+  overdag in pastel en 's avonds in neon, met een fototafel met de foto van de dag, albums als stapeltjes,
   favorieten in een diacarrousel en foto's die je kunt omdraaien
 
 Verder:
@@ -76,6 +77,7 @@ omgevingsvariabelen erin **voor de eerste build** en laat ze ook tijdens het bou
 - **Foto van de dag**: plan hem in door een foto in het beheer te openen en een datum te kiezen. Zonder planning
   loopt de site elke dag een foto verder. De dag wisselt om middernacht Nederlandse tijd.
 - **Naam** van de site staat in `lib/site.ts`, de kleuren bovenaan `app/globals.css`, het ontwerp van het portfolio in
-  `app/(portfolio)/portfolio.css` en dat van Flightsim in `app/(vlucht)/flightsim/flight.css`.
+  `app/(portfolio)/portfolio.css` en dat van Flightsim in `app/(vlucht)/flightsim/flight.css`,
+  dat van GTA 6 in `app/(gta)/gta/vice.css`.
 - **Beweging**: de foto van de dag ontwikkelt zich met WebGL (`lib/develop-gl.ts`). Wie in het systeem "minder beweging"
   aan heeft staan, krijgt een rustige versie zonder animaties.
