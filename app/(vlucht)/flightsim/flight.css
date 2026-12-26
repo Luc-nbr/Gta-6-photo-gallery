@@ -384,7 +384,7 @@
 
 .board {
   padding: clamp(18px, 3vw, 48px);
-  background: light-dark(#10141a, #19222d);
+  background: light-dark(#10141a, #04070b);
   color: #f2efe6;
 }
 .board h2 {
