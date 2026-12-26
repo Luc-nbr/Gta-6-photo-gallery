@@ -28,6 +28,7 @@ export default async function PortfolioLayout({ children }: { children: React.Re
         <nav aria-label="Hoofdmenu">
           <NavLink href="/werk">Werk</NavLink>
           {hasAbout && <NavLink href="/over">Over mij</NavLink>}
+          <NavLink href="/flightsim">Flightsim</NavLink>
           <NavLink href="/gta">
             GTA 6 <small>18+</small>
           </NavLink>

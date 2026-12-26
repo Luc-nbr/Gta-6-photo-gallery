@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Porthole } from "@/components/flight/porthole";
 import { Envelope } from "@/components/folio/envelope";
 import { PhotoRows } from "@/components/folio/photo-rows";
 import { BlankStack, PrintStack } from "@/components/folio/print-stack";
@@ -70,6 +71,17 @@ export default async function PortfolioPage() {
           )}
         </section>
       )}
+
+      <section className="aloft wrap">
+        <Link href="/flightsim" className="sealed-link">
+          <span className="sealed-text">
+            <strong>Flightsim</strong>
+            <span>Foto’s van boven de wolken, gemaakt in de simulator.</span>
+            <span className="torn-button">Vlieg mee</span>
+          </span>
+          <Porthole />
+        </Link>
+      </section>
 
       <section className="sealed wrap">
         <Link href="/gta" className="sealed-link">

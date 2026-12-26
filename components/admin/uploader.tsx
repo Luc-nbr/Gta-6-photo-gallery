@@ -123,7 +123,7 @@ export function Uploader({
         }}
       >
         <p className="dropzone-title">
-          {section === "gta" ? "Sleep je screenshots hierheen" : "Sleep je foto’s hierheen"}
+          {section === "portfolio" ? "Sleep je foto’s hierheen" : "Sleep je screenshots hierheen"}
         </p>
         <button type="button" className="button" onClick={() => input.current?.click()}>
           Foto’s kiezen

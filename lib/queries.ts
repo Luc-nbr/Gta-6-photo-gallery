@@ -9,9 +9,9 @@ function check(error: { message: string } | null) {
   if (error) throw new Error(`Supabase: ${error.message}`);
 }
 
-/** Het portfolio mag iedereen lezen; voor GTA 6 gaat de code of de sessie van de bezoeker mee. */
+/** Portfolio en flightsim mag iedereen lezen; voor GTA 6 gaat de code of de sessie van de bezoeker mee. */
 async function reader(section: Section) {
-  return section === "portfolio" ? publicClient() : sessionClient();
+  return section === "gta" ? sessionClient() : publicClient();
 }
 
 /** De indeling in onderdelen bestaat pas na de database-update; tot dan blijft alles dicht. */
@@ -221,7 +221,7 @@ export async function getPhotoPage(section: Section, page: number, album?: strin
   // Eerst tellen: een bereik voorbij het einde geeft bij Supabase een fout.
   const { count, error: countError } = await select(true);
   // Een telling geeft bij een fout geen code terug; zonder update is er nog geen portfolio.
-  if (countError && section === "portfolio") return { photos: [] as Photo[], total: 0, pages: 1 };
+  if (countError && section !== "gta") return { photos: [] as Photo[], total: 0, pages: 1 };
   check(countError);
   const total = count ?? 0;
   const pages = Math.max(1, Math.ceil(total / site.photosPerPage));

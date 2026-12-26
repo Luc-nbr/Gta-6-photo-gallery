@@ -220,9 +220,13 @@ function PhotoEditor({
           <label className="check">
             <input type="checkbox" name="featured" defaultChecked={photo.is_featured} />
             <span>
-              {photo.section === "gta"
-                ? "Favoriet op de voorpagina"
-                : "Op de stapel op de voorpagina"}
+              {
+                {
+                  gta: "Favoriet op de voorpagina",
+                  flightsim: "Achter een raampje op de voorpagina",
+                  portfolio: "Op de stapel op de voorpagina",
+                }[photo.section]
+              }
             </span>
           </label>
           {photo.section === "gta" && (

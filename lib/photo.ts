@@ -6,7 +6,7 @@ export const THUMB_WIDTH = 960;
 export const LARGE_WIDTH = 2560;
 
 /**
- * Portfoliofoto's staan in een openbare map en hebben die naam in hun pad. De rest hoort
+ * Foto's uit het portfolio en de flightsim staan in een openbare map en hebben die naam in hun pad. De rest hoort
  * bij GTA 6 en zit op slot; die bestanden komen alleen via app/gta/beeld.
  */
 export function fileSpot(path: string) {
@@ -42,7 +42,11 @@ export function photoAlt(photo: Photo) {
     photo.title ||
     photo.caption ||
     photo.location ||
-    (photo.section === "gta" ? "Screenshot uit GTA 6" : "Foto van Ruigrok Fotografie")
+    {
+      gta: "Screenshot uit GTA 6",
+      flightsim: "Screenshot uit de flightsim",
+      portfolio: "Foto van Ruigrok Fotografie",
+    }[photo.section]
   );
 }
 

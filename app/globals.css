@@ -874,6 +874,43 @@ a:hover > * > .seal,
   padding-block: 10px;
 }
 
+/* Rustige rijen waarin elke foto zijn eigen verhouding houdt. */
+.rows-image {
+  display: block;
+}
+.rows-image img {
+  width: 100%;
+  height: auto;
+}
+.rows-grid {
+  --row: clamp(170px, 24vw, 400px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(18px, 2vw, 34px);
+}
+.rows-grid li {
+  flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+  min-width: 0;
+}
+/* Houdt de laatste rij op normale hoogte. */
+.rows-grid::after {
+  content: "";
+  flex: 1000 1 0;
+}
+@media (max-width: 640px) {
+  .rows-grid::after {
+    content: none;
+  }
+}
+.rows-grid a {
+  display: block;
+  text-decoration: none;
+}
+.rows-title {
+  display: block;
+  padding-top: 8px;
+  overflow-wrap: anywhere;
+}
 /* -------------------------------------------------------------- albumpagina */
 
 .album-hero {

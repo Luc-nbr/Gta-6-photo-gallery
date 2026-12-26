@@ -5,15 +5,16 @@ export const site = {
   photosPerPage: 60,
 };
 
-/** De twee onderdelen: het portfolio is openbaar, GTA 6 alleen voor de gastenlijst. */
+/** De onderdelen: portfolio en flightsim zijn openbaar, GTA 6 is alleen voor de gastenlijst. */
 export const sections = {
   portfolio: { name: "Portfolio", albums: "/werk", photo: "/foto" },
+  flightsim: { name: "Flightsim", albums: "/flightsim/vlucht", photo: "/flightsim/foto" },
   gta: { name: "GTA 6", albums: "/gta/albums", photo: "/gta/foto" },
 } as const;
 export type Section = keyof typeof sections;
 
 export function sectionOf(value: unknown): Section {
-  return value === "gta" ? "gta" : "portfolio";
+  return value === "gta" || value === "flightsim" ? value : "portfolio";
 }
 
 /** Zoveel losse foto's liggen er rond de foto van de dag. */

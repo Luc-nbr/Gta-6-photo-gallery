@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { sections, type Section } from "@/lib/site";
 
-/** Wisselt in het beheer tussen het portfolio en GTA 6. */
+/** Wisselt in het beheer tussen de onderdelen. */
 export function SectionTabs({ path, current }: { path: string; current: Section }) {
   return (
     <nav className="filters section-tabs" aria-label="Onderdeel">

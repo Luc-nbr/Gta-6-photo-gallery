@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Lightbox } from "@/components/lightbox";
 import { PhotoImage } from "@/components/photo-image";
+import { useDragScroll } from "@/components/use-drag-scroll";
 import { photoPath } from "@/lib/photo";
 import { chance, isPlainClick, tear, tornSide } from "@/lib/playful";
 import type { Photo } from "@/lib/types";
@@ -11,66 +12,17 @@ import type { Photo } from "@/lib/types";
 export function PhotoRows({
   photos,
   strip = false,
+  torn = true,
   children,
 }: {
   photos: Photo[];
   strip?: boolean;
+  /** Met een gescheurde rand, zoals in het portfolio. */
+  torn?: boolean;
   children?: ReactNode;
 }) {
   const [open, setOpen] = useState<number | null>(null);
-  const list = useRef<HTMLUListElement>(null);
-  const dragged = useRef(false);
-
-  // Met de muis kun je de strook vastpakken; op een touchscreen schuift hij vanzelf.
-  useEffect(() => {
-    const element = list.current;
-    if (!element || !strip) return;
-    let held: { x: number; from: number } | null = null;
-    let speed = 0;
-    let last = 0;
-    let raf = 0;
-    function glide() {
-      if (!element || Math.abs(speed) < 0.3) return;
-      element.scrollLeft -= speed;
-      speed *= 0.94;
-      raf = requestAnimationFrame(glide);
-    }
-    function down(event: PointerEvent) {
-      dragged.current = false;
-      if (event.pointerType !== "mouse" || event.button !== 0) return;
-      cancelAnimationFrame(raf);
-      held = { x: event.clientX, from: element!.scrollLeft };
-      last = event.clientX;
-      speed = 0;
-    }
-    function move(event: PointerEvent) {
-      if (!held) return;
-      if (!dragged.current && Math.abs(event.clientX - held.x) < 7) return;
-      dragged.current = true;
-      element!.dataset.held = "";
-      element!.scrollLeft = held.from - (event.clientX - held.x);
-      speed = speed * 0.6 + (event.clientX - last) * 0.4;
-      last = event.clientX;
-    }
-    function up() {
-      if (!held) return;
-      held = null;
-      delete element!.dataset.held;
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) glide();
-    }
-    const noDrag = (event: Event) => event.preventDefault();
-    element.addEventListener("pointerdown", down);
-    element.addEventListener("dragstart", noDrag);
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-    return () => {
-      cancelAnimationFrame(raf);
-      element.removeEventListener("pointerdown", down);
-      element.removeEventListener("dragstart", noDrag);
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-  }, [strip]);
+  const { list, dragged } = useDragScroll<HTMLUListElement>(strip);
 
   return (
     <>
@@ -95,7 +47,9 @@ export function PhotoRows({
               >
                 <span
                   className="rows-image"
-                  style={{ clipPath: tear(photo.id, tornSide(photo.id), 13, 0, 22) }}
+                  style={
+                    torn ? { clipPath: tear(photo.id, tornSide(photo.id), 13, 0, 22) } : undefined
+                  }
                 >
                   <PhotoImage
                     photo={photo}

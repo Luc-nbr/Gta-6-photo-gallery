@@ -26,6 +26,11 @@ function check(error: { message: string; code?: string } | null) {
           : "20261226000000_albums_en_fototafel.sql";
     throw new Error(`Je database mist een update. Voer ${file} uit in de SQL Editor van Supabase.`);
   }
+  if (error.code === "23514" && /_section_/.test(error.message)) {
+    throw new Error(
+      "De database kent Flightsim nog niet. Voer 20261230000000_flightsim.sql uit in Supabase.",
+    );
+  }
   throw new Error(error.message);
 }
 
@@ -68,7 +73,7 @@ export async function uploadPhoto(
     ["large", image.large],
   ];
   if (options.keepOriginal) files.push(["original", file]);
-  const folder = options.section === "portfolio" ? "portfolio/" : "";
+  const folder = options.section === "gta" ? "" : "portfolio/";
   const paths = files.map(([name, body]) => `${folder}${id}/${name}.${EXTENSIONS[body.type]}`);
 
   try {

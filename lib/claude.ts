@@ -49,7 +49,7 @@ export function claudeServer(key: string, origin: string) {
     { name: "leonida", title: site.name, version: "1.0.0" },
     {
       instructions:
-        `${site.name} heeft twee onderdelen: een openbaar portfolio, en GTA 6 (18+, alleen voor de gastenlijst). Bij elk album kan één verhaal horen: een reeks scènes, elk met een foto, ` +
+        `${site.name} heeft drie onderdelen: een openbaar portfolio, een openbare flightsim-afdeling, en GTA 6 (18+, alleen voor de gastenlijst). Bij elk album kan één verhaal horen: een reeks scènes, elk met een foto, ` +
         "een kop en een tekst, afgespeeld in een thema. Bekijk eerst het album en de foto's zelf (fotos_zien), zodat " +
         "de tekst klopt met wat er te zien is. Schrijf in het Nederlands, tenzij de gebruiker iets anders vraagt. " +
         "Een nieuw verhaal is verborgen; maak het alleen zichtbaar als de gebruiker dat wil.",
