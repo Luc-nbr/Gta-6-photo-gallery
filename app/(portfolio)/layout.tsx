@@ -8,6 +8,7 @@ import { NavLink } from "@/components/folio/nav-link";
 import { Pencil } from "@/components/folio/pencil";
 import { RoughEdges } from "@/components/folio/wordmark";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { getTrips } from "@/lib/atlas/trips";
 import { getProfile, getTexts } from "@/lib/queries";
 import { site } from "@/lib/site";
 import "./portfolio.css";
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PortfolioLayout({ children }: { children: React.ReactNode }) {
-  const profile = await getProfile();
+  const [profile, trips] = await Promise.all([getProfile(), getTrips()]);
   const hasAbout = Boolean(profile.about || profile.email || profile.phone || profile.instagram);
   return (
     <div className="folio">
@@ -33,6 +34,7 @@ export default async function PortfolioLayout({ children }: { children: React.Re
         </Link>
         <nav aria-label="Hoofdmenu">
           <NavLink href="/werk">Werk</NavLink>
+          {trips.length > 0 && <NavLink href="/kaart">Kaart</NavLink>}
           {hasAbout && <NavLink href="/over">Over mij</NavLink>}
           <NavLink href="/flightsim">Flightsim</NavLink>
           <NavLink href="/gta">

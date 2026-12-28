@@ -23,7 +23,7 @@ export async function proxy(request: NextRequest) {
     return response;
   }
   if (cms && pathname === "/") return NextResponse.redirect(new URL("/admin", request.url));
-  if (cms && !isAdmin && !isImage && pathname !== "/icon.svg") {
+  if (cms && !isAdmin && !isImage && pathname !== "/icon.svg" && !pathname.startsWith("/atlas/")) {
     return NextResponse.redirect(siteOrigin(request.headers) + pathname + search);
   }
   // Losse foto's controleert de database zelf; de sessie verversen hoeft daar niet bij.

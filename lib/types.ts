@@ -31,6 +31,12 @@ export type Album = {
   font?: string;
   /** Een id uit lib/looks, alleen in het portfolio; ontbreekt zolang die migratie niet is uitgevoerd. */
   look?: string | null;
+  /** De plek op de wereldkaart; leeg volgt de stad van het thema. Ontbreekt zonder die migratie. */
+  place?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  visited_on?: string | null;
+  on_map?: boolean | null;
   sort_order: number;
   created_at: string;
   published_at?: string | null;

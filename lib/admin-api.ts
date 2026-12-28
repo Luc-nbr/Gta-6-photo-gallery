@@ -17,17 +17,19 @@ function check(error: { message: string; code?: string } | null) {
   }
   // De kolom, tabel of functie bestaat nog niet.
   if (["PGRST202", "PGRST204", "PGRST205"].includes(error.code ?? "")) {
-    const file = /'look'/.test(error.message)
-      ? "20270101000000_albumthema.sql"
-      : /published_at|trash|site_texts/.test(error.message)
-        ? "20261231000000_beheer.sql"
-        : /guest|profile/.test(error.message)
-          ? "20261229000000_ruigrok.sql"
-          : /claude/.test(error.message)
-            ? "20261228000000_claude.sql"
-            : /stor(y|ies)/.test(error.message)
-              ? "20261227000000_verhalen.sql"
-              : "20261226000000_albums_en_fototafel.sql";
+    const file = /'(place|lat|lng|visited_on|on_map)'/.test(error.message)
+      ? "20270102000000_wereldkaart.sql"
+      : /'look'/.test(error.message)
+        ? "20270101000000_albumthema.sql"
+        : /published_at|trash|site_texts/.test(error.message)
+          ? "20261231000000_beheer.sql"
+          : /guest|profile/.test(error.message)
+            ? "20261229000000_ruigrok.sql"
+            : /claude/.test(error.message)
+              ? "20261228000000_claude.sql"
+              : /stor(y|ies)/.test(error.message)
+                ? "20261227000000_verhalen.sql"
+                : "20261226000000_albums_en_fototafel.sql";
     throw new Error(`Je database mist een update. Voer ${file} uit in de SQL Editor van Supabase.`);
   }
   if (error.code === "23514" && /_section_/.test(error.message)) {
@@ -210,7 +212,8 @@ function slugify(title: string) {
 type AlbumValues = Pick<
   Album,
   "title" | "description" | "is_featured" | "font" | "look" | "published_at"
->;
+> &
+  Partial<Pick<Album, "place" | "lat" | "lng" | "visited_on" | "on_map">>;
 
 export const PICK_PAGE = 48;
 export type PickPhoto = StoryPhoto;

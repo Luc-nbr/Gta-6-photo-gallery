@@ -39,6 +39,32 @@
   line-height: 1.4;
   white-space: pre-line;
 }
+/* Waar het was; brengt je naar het speldje op de kaart. */
+.folio-place {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 6px;
+  color: inherit;
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+.folio-place svg {
+  flex: none;
+  width: 24px;
+  fill: var(--gold);
+  transition: translate 0.4s var(--spring);
+}
+.folio-place:hover svg {
+  translate: 0 -5px;
+}
+.folio-place:hover .pencil-link::after {
+  clip-path: inset(0 0 0 0);
+}
+.folio-place small {
+  color: var(--soft);
+  font-size: 0.92em;
+}
 
 /* ------------------------------------------------------------ potloodstrepen */
 

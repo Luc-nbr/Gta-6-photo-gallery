@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Atlas } from "@/components/atlas/atlas";
 import { Envelope } from "@/components/folio/envelope";
 import { Hero } from "@/components/folio/hero";
 import { PhotoRows } from "@/components/folio/photo-rows";
@@ -6,19 +7,23 @@ import { Rip } from "@/components/folio/rip";
 import { StorySpread } from "@/components/folio/story-spread";
 import { Wall } from "@/components/folio/wall";
 import { Band } from "@/components/looks/band";
+import { Figure } from "@/components/looks/figure";
+import { getTrips } from "@/lib/atlas/trips";
 import { getLook, lookVars } from "@/lib/looks";
 import { layOut } from "@/lib/collage";
+import { tear } from "@/lib/playful";
 import { today } from "@/lib/dates";
 import { albumPath, countLabel } from "@/lib/photo";
 import { getProfile, getPublicStories, getSeries, getShowcase, getTexts } from "@/lib/queries";
 
 export default async function PortfolioPage() {
-  const [photos, stories, series, profile, texts] = await Promise.all([
+  const [photos, stories, series, profile, texts, trips] = await Promise.all([
     getShowcase("portfolio", 33),
     getPublicStories(4),
     getSeries(4),
     getProfile(),
     getTexts(),
+    getTrips(),
   ]);
   const { stack, above, below, ripped, wall } = layOut(photos, today());
 
@@ -53,6 +58,22 @@ export default async function PortfolioPage() {
               Alle foto’s bekijken
             </Link>
           </Wall>
+        </section>
+      )}
+
+      {trips.length > 1 && (
+        <section className="map-part">
+          <div className="wrap">
+            <h2>Op de kaart</h2>
+          </div>
+          <Link
+            href="/kaart"
+            className="map-link"
+            style={{ clipPath: tear("kaart", "bottom", 16, 2, 70) }}
+          >
+            <Atlas trips={trips} still plane={<Figure name="above" />} />
+            <span className="torn-button">Reis mee</span>
+          </Link>
         </section>
       )}
 

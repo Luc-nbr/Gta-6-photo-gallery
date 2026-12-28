@@ -9,6 +9,7 @@ import { Rider } from "@/components/looks/rider";
 import "@/components/looks/layouts.css";
 import { Letters } from "@/components/letters";
 import { Pager } from "@/components/pager";
+import { toTrip } from "@/lib/atlas/trips";
 import { getLook, lookVars, pageColors } from "@/lib/looks";
 import { albumPath, photoUrl } from "@/lib/photo";
 import { getAlbum, getPhotoPage, getStory, pageNumber } from "@/lib/queries";
@@ -35,9 +36,21 @@ export default async function SeriePage({ params, searchParams }: PageProps<"/we
     getStory(album),
   ]);
   const look = getLook(album.look);
+  const trip = toTrip(album);
   const lead = (
     <>
       {album.description && <p className="folio-lead">{album.description}</p>}
+      {trip && (
+        <Link href={`/kaart?album=${album.slug}`} className="folio-place">
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <path d="M12 23l-1.200-9.600a6 6 0 1 1 2.400 0z" />
+          </svg>
+          <span className="pencil-link">
+            {[trip.place, trip.country].filter(Boolean).join(", ")}
+          </span>
+          {trip.when && <small>{trip.when}</small>}
+        </Link>
+      )}
       {story && (
         <Link href={`${albumPath(album)}/verhaal`} className="torn-button">
           Speel het verhaal af

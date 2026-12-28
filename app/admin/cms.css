@@ -1007,6 +1007,60 @@ progress::-moz-progress-bar {
 .look-tabs small {
   opacity: 0.75;
 }
+.place-field {
+  display: grid;
+  gap: 14px;
+}
+.place-search {
+  position: relative;
+}
+.place-search input {
+  width: 100%;
+}
+.place-search ul {
+  position: absolute;
+  z-index: 8;
+  top: 100%;
+  right: 0;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--field);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.2);
+  list-style: none;
+}
+.place-search button {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.place-search button:is(:hover, :focus-visible) {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.place-map {
+  position: relative;
+  height: clamp(260px, 44vh, 400px);
+}
+.place-map .atlas:not([data-held]) {
+  cursor: crosshair;
+}
+.place-map .atlas-zoom {
+  top: 12px;
+  right: 12px;
+}
+.place-date input {
+  max-width: 220px;
+}
 .look-choices {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(46%, 180px), 1fr));

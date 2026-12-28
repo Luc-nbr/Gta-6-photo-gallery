@@ -1,6 +1,6 @@
 # Ruigbeeld
 
-Next.js-site met Supabase voor database, inloggen en opslag van de foto's. De site heeft drie onderdelen:
+Next.js-site met Supabase voor database, inloggen en opslag van de foto's. De site heeft deze onderdelen:
 
 - **Portfolio** (`/`, openbaar): de naam als beeldmerk ("Ruig" gescheurd uit papier, "beeld" geknipt uit de
   bovenste foto), een stapel afdrukken die zich voor je ogen ontwikkelen, een foto met een verschuifbare scheur van
@@ -9,6 +9,9 @@ Next.js-site met Supabase voor database, inloggen en opslag van de foto's. De si
   met je eigen tekst en contactgegevens. Elk album kan een van de 231 thema's krijgen: 92 Europese steden, 12 keer
   vliegtuigspotten en 127 andere. Een thema bepaalt het papieren decor, het titelbord, de kleuren, de letters, de
   lijstjes, de indeling van de foto's, wat er gebeurt bij het scrollen en wat de muis doet
+- **Kaart** (`/kaart`, openbaar): een wereldkaart van geknipt papier met een speld per portfolio-album, een draad wol op
+  volgorde van de reis en een vliegtuigje dat hem navliegt. Een album met een stad als thema hangt er vanzelf; andere
+  plekken prik je in het beheer
 - **Flightsim** (`/flightsim`, openbaar): je begint boven een wolkendek dat meebeweegt met je muis, zakt al scrollend
   door de wolken en landt op de baan. Foto's rijden heel en onbijgesneden voorbij op een bagageband, albums staan op
   een klapperend vertrekbord
@@ -32,15 +35,16 @@ Verder:
 ## Installeren
 
 1. Maak een project op [supabase.com](https://supabase.com).
-2. Open daar de **SQL Editor** en voer deze acht bestanden na elkaar uit (inhoud plakken, **Run**):
+2. Open daar de **SQL Editor** en voer deze negen bestanden na elkaar uit (inhoud plakken, **Run**):
    [`20261225000000_gallery.sql`](supabase/migrations/20261225000000_gallery.sql),
    [`20261226000000_albums_en_fototafel.sql`](supabase/migrations/20261226000000_albums_en_fototafel.sql),
    [`20261227000000_verhalen.sql`](supabase/migrations/20261227000000_verhalen.sql),
    [`20261228000000_claude.sql`](supabase/migrations/20261228000000_claude.sql),
    [`20261229000000_ruigrok.sql`](supabase/migrations/20261229000000_ruigrok.sql),
    [`20261230000000_flightsim.sql`](supabase/migrations/20261230000000_flightsim.sql),
-   [`20261231000000_beheer.sql`](supabase/migrations/20261231000000_beheer.sql) en
-   [`20270101000000_albumthema.sql`](supabase/migrations/20270101000000_albumthema.sql).
+   [`20261231000000_beheer.sql`](supabase/migrations/20261231000000_beheer.sql),
+   [`20270101000000_albumthema.sql`](supabase/migrations/20270101000000_albumthema.sql) en
+   [`20270102000000_wereldkaart.sql`](supabase/migrations/20270102000000_wereldkaart.sql).
    Dit maakt de tabellen, de rechten en de opslagbuckets `photos` (GTA 6, op slot) en `portfolio`
    (portfolio en Flightsim, openbaar).
 3. Maak jezelf aan bij **Authentication > Users > Add user** (met e-mailadres en wachtwoord) en maak dat account
@@ -109,5 +113,7 @@ zijn met één woord ervoor. Kom je er niet meer in? Maak `BEHEER_HOST` leeg en 
   `lib/looks/cities.ts` en `lib/looks/themes.ts` (de tekentaal staat uitgelegd in `lib/looks/kit.ts`), de indeling, het
   scrollen en de muis per thema in `lib/looks/moves.ts`. Een thema erbij is dus twee regels. Scrolleffecten werken in
   browsers die `animation-timeline` kennen; in andere staan de foto's gewoon stil.
+- **De kaart** staat in `components/atlas/` en `lib/atlas/`. De landen en de zoeklijst met plaatsen komen uit
+  [Natural Earth](https://www.naturalearthdata.com) (publiek domein) en zijn gemaakt met `scripts/atlas.mjs`.
 - **Beweging**: de foto van de dag ontwikkelt zich met WebGL (`lib/develop-gl.ts`). Wie in het systeem "minder beweging"
   aan heeft staan, krijgt een rustige versie zonder animaties.

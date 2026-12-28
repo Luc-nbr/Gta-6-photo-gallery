@@ -1,0 +1,741 @@
+/*
+ * De kaart: een opgevouwen wereldkaart van geknipt papier. Waar een speldje in zit krijgt het
+ * land kleur, en een draad wol loopt van reis naar reis.
+ */
+.atlas {
+  --crease: 1;
+  --sea: light-dark(#cfe0e0, #17232b);
+  --land: light-dark(#f6efde, #35403f);
+  --shade: light-dark(#a3bcbd, #0c1418);
+  --cut: light-dark(#dccfb2, #1f2a2c);
+  --k-A: light-dark(#8fb0b5, #35505c);
+  --k-B: light-dark(#7a9ca3, #2a424d);
+  --k-C: light-dark(#d08a68, #96604a);
+  --k-D: light-dark(#a9c4c6, #2f4853);
+  --k-E: light-dark(#a9c4c6, #2f4853);
+  --k-G: light-dark(#a9b78f, #4c6152);
+  --k-K: light-dark(#4c5f64, #0f191e);
+  --k-L: light-dark(#5d7d85, #e3c573);
+  --k-W: light-dark(#fbf8ef, #9fb0b0);
+  --k-Y: light-dark(#dfb558, #c39a45);
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sea);
+  color: var(--ink);
+  outline: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .atlas {
+    --crease: 0.35;
+  }
+}
+:root[data-theme="dark"] .atlas {
+  --crease: 0.35;
+}
+.atlas:not([data-still]) {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.atlas[data-held],
+.atlas[data-held] * {
+  cursor: grabbing;
+}
+.atlas:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+.atlas:focus-visible::after {
+  content: "";
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  box-shadow: inset 0 0 0 3px var(--gold);
+  pointer-events: none;
+}
+.atlas-paper,
+.atlas-thread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.atlas:not([data-ready]) :is(.atlas-paper, .atlas-pins) {
+  visibility: hidden;
+}
+.atlas-land {
+  fill: var(--land);
+  stroke: var(--cut);
+  stroke-width: calc(var(--thin) * 1px);
+  stroke-linejoin: round;
+}
+.atlas-shade {
+  fill: var(--shade);
+  transform: translate(calc(var(--thin) * 1.5px), calc(var(--thin) * 3px));
+}
+/* Bezochte landen zijn uit gekleurd papier geknipt en liggen er net bovenop. */
+.atlas-been {
+  fill: var(--tint);
+  stroke: color-mix(in srgb, var(--tint) 80%, #3a2a14);
+  stroke-width: calc(var(--thin) * 1px);
+  stroke-linejoin: round;
+}
+.atlas-been[data-tint="0"] {
+  --tint: light-dark(#e9b89a, #8a4f38);
+}
+.atlas-been[data-tint="1"] {
+  --tint: light-dark(#efd18c, #86692a);
+}
+.atlas-been[data-tint="2"] {
+  --tint: light-dark(#b9cfa6, #4c6b46);
+}
+.atlas-been[data-tint="3"] {
+  --tint: light-dark(#e5b3b6, #7f4650);
+}
+.atlas-been[data-tint="4"] {
+  --tint: light-dark(#b4c3e0, #465a86);
+}
+.atlas-been[data-tint="5"] {
+  --tint: light-dark(#d9c0dc, #6a4d75);
+}
+
+/* Een vouw blijft even smal, hoe ver je ook inzoomt. */
+.atlas-fold {
+  opacity: var(--crease);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transform: scaleX(min(var(--thin) * 0.8, 1.6));
+}
+.atlas-dweller:not([data-water]) {
+  --k-A: light-dark(#d9caa6, #4a5755);
+  --k-B: light-dark(#c4b288, #414d4b);
+  --k-C: light-dark(#d9a98a, #6d5a4c);
+  --k-W: light-dark(#fffaf0, #6c7a78);
+  --k-K: light-dark(#8d7c58, #26302f);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-dweller[data-water] {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    /* In stapjes, als een tekenfilm van papier. Dat scheelt ook veel tekenwerk. */
+    animation: atlas-bob 3.6s steps(9, jump-none) infinite alternate;
+  }
+  .atlas[data-ready] .atlas-been {
+    animation: atlas-ink 0.9s ease-out calc(0.5s + var(--i) * 0.13s) backwards;
+  }
+}
+@keyframes atlas-bob {
+  from {
+    transform: translateY(4%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-6%) rotate(3deg);
+  }
+}
+@keyframes atlas-ink {
+  from {
+    fill: var(--land);
+    stroke: var(--cut);
+  }
+}
+
+/* ------------------------------------------------------------------- draad wol */
+
+.atlas-thread path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.thread-shade {
+  stroke: rgb(40 25 5 / 0.24);
+  stroke-width: 3;
+  transform: translate(2px, 5px);
+}
+.thread-wool {
+  stroke: light-dark(#b13a2c, #d95c48);
+  stroke-width: 3.2;
+}
+.thread-twist {
+  stroke: light-dark(#dd7a66, #f39c88);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+}
+.atlas-plane {
+  --size: 58px;
+  --k-A: light-dark(#ffffff, #f4eee0);
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  filter: drop-shadow(0 7px 4px rgb(30 20 0 / 0.35));
+  pointer-events: none;
+}
+.atlas-plane .look-figure {
+  display: block;
+  width: calc(var(--size) * var(--fw));
+  translate: -50% -50%;
+}
+
+/* ------------------------------------------------------------------- speldjes */
+
+.atlas-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.atlas-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+.atlas-pin:is(:hover, :focus-within) {
+  z-index: 1;
+}
+.atlas-pin[data-open] {
+  z-index: 5;
+}
+.atlas-pin[data-gone] {
+  visibility: hidden;
+}
+:is(.atlas-pin, .atlas-strip li)[data-head="0"] {
+  --head: #c4402f;
+}
+:is(.atlas-pin, .atlas-strip li)[data-head="1"] {
+  --head: #2f6f8f;
+}
+:is(.atlas-pin, .atlas-strip li)[data-head="2"] {
+  --head: #d79a1e;
+}
+:is(.atlas-pin, .atlas-strip li)[data-head="3"] {
+  --head: #4d7d45;
+}
+:is(.atlas-pin, .atlas-strip li)[data-head="4"] {
+  --head: #8a4a86;
+}
+:is(.atlas-pin, .atlas-strip li)[data-head="5"] {
+  --head: #d2653a;
+}
+.atlas-stick {
+  position: absolute;
+  bottom: 0;
+  left: -13px;
+  display: block;
+  width: 26px;
+  height: 37px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #2a2318;
+  font: inherit;
+  cursor: pointer;
+}
+/* De naald komt precies op de plek uit; de kop staat er een beetje schuin boven. */
+.atlas-needle {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-bottom: 11px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    color-mix(in srgb, var(--head) 45%, white) 0 13%,
+    var(--head) 34% 62%,
+    color-mix(in srgb, var(--head) 72%, black)
+  );
+  color: #fff;
+  font: 700 0.9rem/1 var(--body);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.5);
+  pointer-events: auto;
+  transform-origin: 50% 37px;
+  transition: scale 0.35s var(--spring);
+}
+/* Rondom de kop is ook raak, voor vingers. */
+.atlas-needle::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+}
+.atlas-needle::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 2px;
+  height: 12px;
+  margin-left: -1px;
+  background: light-dark(#6c6a64, #c9c5ba);
+}
+.atlas-print {
+  position: absolute;
+  width: max-content;
+  max-width: 108px;
+  padding: 5px 5px 0;
+  background: #fffdf6;
+  box-shadow:
+    0 1px 1px rgb(40 25 0 / 0.22),
+    0 7px 12px rgb(40 25 0 / 0.2);
+  visibility: hidden;
+  pointer-events: auto;
+}
+.atlas-print img {
+  display: block;
+  width: auto;
+  height: auto;
+  min-width: 46px;
+  max-width: 98px;
+  max-height: 76px;
+}
+.atlas-print > span {
+  display: block;
+  width: min-content;
+  min-width: 100%;
+  padding: 3px 1px 5px;
+  font: 600 0.82rem/1.1 var(--body);
+  text-align: center;
+}
+.atlas-stick[data-side] .atlas-print {
+  visibility: inherit;
+  animation: atlas-hang 0.5s var(--spring);
+}
+.atlas-stick[data-side="onder"] .atlas-print {
+  top: 44px;
+  left: 50%;
+  translate: -50%;
+  rotate: var(--tilt);
+  transform-origin: 50% -8px;
+}
+.atlas-stick[data-side="boven"] .atlas-print {
+  bottom: 40px;
+  left: 50%;
+  translate: -50%;
+  rotate: var(--tilt);
+}
+.atlas-stick[data-side="rechts"] .atlas-print {
+  bottom: 18px;
+  left: 30px;
+  translate: 0 50%;
+  rotate: var(--tilt);
+}
+.atlas-stick[data-side="links"] .atlas-print {
+  right: 30px;
+  bottom: 18px;
+  translate: 0 50%;
+  rotate: var(--tilt);
+}
+.atlas-stick:is(:hover, :focus-visible) .atlas-needle {
+  scale: 1.18;
+}
+.atlas-stick:focus-visible {
+  outline: none;
+}
+.atlas-stick:focus-visible .atlas-needle {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.atlas-pin[data-open] .atlas-print {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas[data-ready] .atlas-needle {
+    animation: atlas-prick 0.55s cubic-bezier(0.5, 0, 0.9, 0.5) calc(0.3s + var(--i) * 70ms)
+      backwards;
+  }
+  .atlas-stick:hover .atlas-print {
+    animation: atlas-swing 0.9s var(--spring);
+  }
+}
+@keyframes atlas-prick {
+  from {
+    opacity: 0;
+    transform: translateY(-120px) rotate(14deg);
+  }
+}
+@keyframes atlas-hang {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+@keyframes atlas-swing {
+  30% {
+    transform: rotate(5deg);
+  }
+}
+
+/* ---------------------------------------------------------------- het kaartje */
+
+.trip {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 34px;
+  width: 340px;
+  translate: 0 calc(-50% - 18px);
+  color: var(--ink);
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: auto;
+  pointer-events: auto;
+  perspective: 900px;
+  filter: drop-shadow(0 12px 18px rgb(30 18 0 / 0.3));
+}
+.trip[data-flip] {
+  right: 34px;
+  left: auto;
+}
+.trip-scene {
+  position: relative;
+  height: 128px;
+  overflow: hidden;
+  background: var(--k-S);
+  transform-origin: 50% 100%;
+}
+.trip-scene .look-scene {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: block;
+  width: 430px;
+  translate: -67.5%;
+}
+.trip-page {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  position: relative;
+  padding: 0 18px 20px;
+  background: var(--panel);
+}
+.trip-photo {
+  justify-self: center;
+  margin-top: -34px;
+  padding: 6px;
+  background: #fffdf6;
+  box-shadow: 0 2px 7px rgb(30 18 0 / 0.28);
+  rotate: -1.6deg;
+}
+.trip-page:first-child .trip-photo {
+  margin-top: 18px;
+}
+.trip-photo img {
+  width: auto;
+  height: auto;
+  max-width: 280px;
+  max-height: min(190px, 26svh);
+}
+.trip .look-sign {
+  container-type: normal;
+  max-width: 100%;
+  margin-top: 4px;
+}
+.trip .look-plate {
+  font-size: calc(clamp(1.2rem, 1.9rem * var(--fit), 1.9rem) * var(--look-scale));
+}
+.folio .trip h2:not(.look-sign) {
+  font-size: 1.9rem;
+}
+.trip-page > p {
+  margin: 0;
+  line-height: 1.35;
+}
+.trip-page > p > span {
+  display: block;
+  color: var(--soft);
+}
+.trip .torn-button {
+  min-height: 46px;
+  padding-block: 10px;
+}
+.trip-others {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+}
+.trip-others .pencil-link::after {
+  bottom: 4px;
+  clip-path: none;
+}
+.trip-close {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  width: 46px;
+  height: 46px;
+  padding: 13px;
+  border: 0;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+:is(.trip-close, .atlas-zoom) svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.4;
+  stroke-linecap: square;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trip-scene {
+    animation: trip-up 0.75s var(--spring) backwards;
+  }
+  .trip-page {
+    animation: trip-in 0.3s var(--out) backwards;
+  }
+  .trip-photo {
+    animation: trip-drop 0.6s var(--spring) 0.12s backwards;
+  }
+  .trip-scene .look-pop {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: look-pop 0.7s var(--spring) calc(var(--i) * 18ms + 0.25s) backwards;
+  }
+}
+@keyframes trip-up {
+  from {
+    transform: rotateX(-88deg);
+  }
+}
+@keyframes trip-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0.6);
+  }
+}
+@keyframes trip-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-30px) rotate(9deg);
+  }
+}
+
+/* ----------------------------------------------------------- titel en bediening */
+
+.atlas-head {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 0 clamp(26px, 2.6vw, 44px) clamp(24px, 2vw, 34px) var(--gutter);
+  background: var(--bg);
+}
+.folio .atlas-head h1 {
+  font-size: clamp(2rem, 4.2vw, 4.2rem);
+}
+.atlas-head p {
+  margin: 0;
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+}
+.atlas-zoom {
+  position: absolute;
+  z-index: 3;
+  top: clamp(14px, 2.4vw, 34px);
+  right: var(--gutter);
+  display: grid;
+  background: var(--bg);
+  box-shadow: 0 3px 9px rgb(30 18 0 / 0.2);
+}
+.atlas-zoom button {
+  width: 46px;
+  height: 46px;
+  padding: 13px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.atlas-zoom button:hover {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.atlas-strip {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 14px var(--gutter) 20px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  list-style: none;
+  touch-action: pan-x;
+  pointer-events: none;
+}
+.atlas-strip li {
+  flex: none;
+  pointer-events: auto;
+}
+/* Bagagelabels, elk met de kleur van zijn speld. */
+.atlas-strip button {
+  position: relative;
+  display: block;
+  min-height: 58px;
+  max-width: 250px;
+  padding: 7px 18px 8px 42px;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 650 1.1rem/1.25 var(--body);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  clip-path: polygon(15px 0, 100% 0, 100% 100%, 15px 100%, 0 calc(100% - 17px), 0 17px);
+  transition: translate 0.35s var(--spring);
+}
+.atlas-strip button::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--head);
+  translate: 0 -50%;
+}
+.atlas-strip small {
+  display: block;
+  color: var(--soft);
+  font-size: 0.95rem;
+  font-weight: 450;
+}
+.atlas-strip button:is(:hover, [aria-current]) {
+  translate: 0 -6px;
+}
+.atlas-strip button[aria-current] {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.atlas-strip button[aria-current] small {
+  color: inherit;
+}
+.atlas-strip button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -5px;
+}
+
+/* De kaart vult het scherm onder het menu; er valt niets te scrollen. */
+.folio:has(.atlas:not([data-still])) {
+  flex: none;
+  height: max(100svh, 440px);
+}
+.folio:has(.atlas:not([data-still])) main {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+}
+.folio:has(.atlas:not([data-still])) .folio-foot {
+  display: none;
+}
+
+@media (max-width: 759px) {
+  .atlas:has(.trip) .atlas-head {
+    visibility: hidden;
+  }
+  /* Onder de speld, over de volle breedte. */
+  .trip,
+  .trip[data-flip] {
+    top: 12px;
+    right: auto;
+    left: 0;
+    width: min(340px, 100vw - 24px);
+    translate: -50% 0;
+  }
+  .trip-scene {
+    height: 88px;
+  }
+  .trip-scene .look-scene {
+    width: 300px;
+  }
+  .trip-photo img {
+    max-height: 21svh;
+  }
+}
+
+/* Een lage telefoon: geen decor, en liggend komt de foto naast de tekst. */
+@media (max-height: 640px) {
+  .trip-scene {
+    display: none;
+  }
+  .trip .trip-photo {
+    margin-top: 14px;
+  }
+}
+@media (max-height: 480px) and (min-width: 600px) {
+  .trip,
+  .trip[data-flip] {
+    width: 460px;
+  }
+  .trip-page {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    gap: 6px 18px;
+    padding: 14px;
+  }
+  .trip .trip-photo {
+    grid-row: 1 / span 5;
+    align-self: center;
+    margin: 0;
+  }
+  .trip-photo img {
+    max-width: 170px;
+    max-height: 46svh;
+  }
+  .folio .atlas-head h1 {
+    font-size: 1.6rem;
+  }
+}
+
+/* ------------------------------------------------------------- op de voorpagina */
+
+.map-part {
+  display: grid;
+  gap: clamp(18px, 2.4vw, 36px);
+  margin-top: clamp(60px, 8vw, 130px);
+}
+.map-part .wrap {
+  width: 100%;
+}
+.map-link {
+  position: relative;
+  display: block;
+  height: clamp(380px, 46vw, 680px);
+}
+.map-link .torn-button {
+  position: absolute;
+  z-index: 4;
+  right: var(--gutter);
+  bottom: 40px;
+}
+.map-link:hover .torn-button {
+  padding-right: 50px;
+  background: var(--gold-bright);
+}
+.map-link:focus-visible {
+  outline: 4px solid var(--gold);
+  outline-offset: -18px;
+}
+.map-link .atlas {
+  height: 100%;
+}

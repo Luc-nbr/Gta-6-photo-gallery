@@ -12,6 +12,7 @@ import { toast } from "@/lib/toast";
 import type { Album } from "@/lib/types";
 import { LookPicker } from "./look-picker";
 import { Modal } from "./modal";
+import { PlaceField, type PlaceValues } from "./place-field";
 import { PhotoPicker } from "./photo-picker";
 import { StatusField } from "./status-field";
 import { useAction } from "./use-action";
@@ -33,6 +34,13 @@ export function AlbumEditor({
     id: album?.cover_photo_id ?? null,
     path: album?.cover_thumb_path ?? null,
   });
+  const [spot, setSpot] = useState<PlaceValues>({
+    place: album?.place ?? null,
+    lat: album?.lat ?? null,
+    lng: album?.lng ?? null,
+    visited_on: album?.visited_on ?? null,
+    on_map: album?.on_map ?? true,
+  });
   const [published, setPublished] = useState(album?.published_at);
   const [dirty, setDirty] = useState(false);
   const [newest, setNewest] = useState<string | null>(null);
@@ -49,6 +57,7 @@ export function AlbumEditor({
       // Alleen meesturen wat verandert, zodat de rest ook zonder de nieuwe kolom werkt.
       ...(font !== (album?.font ?? DEFAULT_FONT) && { font }),
       ...(look !== (album?.look ?? null) && { look }),
+      ...changedSpot(spot, album),
       ...(published !== album?.published_at && { published_at: published }),
     };
     const done = await run(
@@ -149,6 +158,17 @@ export function AlbumEditor({
           />
         )}
 
+        {section === "portfolio" && (
+          <PlaceField
+            value={spot}
+            look={look}
+            onChange={(value) => {
+              setSpot(value);
+              setDirty(true);
+            }}
+          />
+        )}
+
         {album && album.photo_count > 0 && (
           <fieldset className="choices">
             <legend>Omslag</legend>
@@ -205,5 +225,16 @@ export function AlbumEditor({
         </div>
       </form>
     </Modal>
+  );
+}
+
+/** Alleen wat er aan de plek veranderde; de naam hoort bij een zelf gekozen plek. */
+function changedSpot(spot: PlaceValues, album: Album | undefined): Partial<PlaceValues> {
+  const next = { ...spot, place: spot.lat == null ? null : spot.place?.trim() || null };
+  const before = { on_map: true, ...album };
+  return Object.fromEntries(
+    Object.entries(next).filter(
+      ([key, value]) => value !== (before[key as keyof PlaceValues] ?? (key === "on_map" || null)),
+    ),
   );
 }
