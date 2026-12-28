@@ -134,13 +134,13 @@ export const getStory = cache(async (album: Album): Promise<Story | null> => {
 
 export type PublicStory = { album: Pick<Album, "slug" | "title" | "section">; story: Story };
 
-/** De nieuwste verhalen die iedereen mag zien; die van GTA 6 horen achter de gastenlijst. */
+/** De nieuwste verhalen uit het portfolio; Flightsim en GTA 6 houden die van hen bij zichzelf. */
 export async function getPublicStories(limit: number): Promise<PublicStory[]> {
   const { data, error } = await publicClient()
     .from("stories")
     .select(`${STORY_COLUMNS}, album:albums!inner(slug, title, section, created_at)`)
     .eq("is_live", true)
-    .in("album.section", ["portfolio", "flightsim"])
+    .eq("album.section", "portfolio")
     .order("position", { referencedTable: "story_scenes" });
   if (error?.code === "PGRST205" || isOutdated(error)) return [];
   check(error);

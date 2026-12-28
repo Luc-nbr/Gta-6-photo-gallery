@@ -2,11 +2,15 @@
 
 import { useState, type FormEvent } from "react";
 import { createAlbum, restoreTrash, trashAlbum, updateAlbum } from "@/lib/admin-api";
+import { Band } from "@/components/looks/band";
 import { albumFonts, DEFAULT_FONT, fontStyle } from "@/lib/fonts";
+import { getLook } from "@/lib/looks";
+import { tellMoves } from "@/lib/looks/moves";
 import { photoUrl } from "@/lib/photo";
 import type { Section } from "@/lib/site";
 import { toast } from "@/lib/toast";
 import type { Album } from "@/lib/types";
+import { LookPicker } from "./look-picker";
 import { Modal } from "./modal";
 import { PhotoPicker } from "./photo-picker";
 import { StatusField } from "./status-field";
@@ -24,6 +28,7 @@ export function AlbumEditor({
   const { busy, error, run } = useAction();
   const [title, setTitle] = useState(album?.title ?? "");
   const [font, setFont] = useState(album?.font ?? DEFAULT_FONT);
+  const [look, setLook] = useState(album?.look ?? null);
   const [cover, setCover] = useState<{ id: string | null; path: string | null }>({
     id: album?.cover_photo_id ?? null,
     path: album?.cover_thumb_path ?? null,
@@ -31,6 +36,7 @@ export function AlbumEditor({
   const [published, setPublished] = useState(album?.published_at);
   const [dirty, setDirty] = useState(false);
   const [newest, setNewest] = useState<string | null>(null);
+  const chosen = getLook(look);
   const sample = title.trim() || "Albumtitel";
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -42,6 +48,7 @@ export function AlbumEditor({
       is_featured: form.has("featured"),
       // Alleen meesturen wat verandert, zodat de rest ook zonder de nieuwe kolom werkt.
       ...(font !== (album?.font ?? DEFAULT_FONT) && { font }),
+      ...(look !== (album?.look ?? null) && { look }),
       ...(published !== album?.published_at && { published_at: published }),
     };
     const done = await run(
@@ -60,13 +67,26 @@ export function AlbumEditor({
   return (
     <Modal title={album ? "Album bewerken" : "Nieuw album"} dirty={dirty} onClose={onClose}>
       <form className="album-editor" onSubmit={save} onChange={() => setDirty(true)}>
-        <div className="album-sample" style={fontStyle(font)} aria-hidden>
-          <span className="paper">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {cover.path && <img src={photoUrl(cover.path)} alt="" />}
-          </span>
-          <span className="album-sample-title album-type">{sample}</span>
-        </div>
+        {chosen ? (
+          <div className="look-sample">
+            <div aria-hidden>
+              <Band key={chosen.id} look={chosen} title={sample} small />
+            </div>
+            <p className="hint">{tellMoves(chosen.moves)}</p>
+          </div>
+        ) : (
+          <div
+            className="album-sample"
+            style={section === "gta" ? fontStyle(font) : undefined}
+            aria-hidden
+          >
+            <span className="paper">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {cover.path && <img src={photoUrl(cover.path)} alt="" />}
+            </span>
+            <span className="album-sample-title album-type">{sample}</span>
+          </div>
+        )}
 
         <div className="form">
           <label>
@@ -117,6 +137,16 @@ export function AlbumEditor({
               ))}
             </div>
           </fieldset>
+        )}
+
+        {section === "portfolio" && (
+          <LookPicker
+            value={look}
+            onPick={(id) => {
+              setLook(id);
+              setDirty(true);
+            }}
+          />
         )}
 
         {album && album.photo_count > 0 && (

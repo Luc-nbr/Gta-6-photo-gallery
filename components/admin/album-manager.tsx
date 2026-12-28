@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { updateAlbum } from "@/lib/admin-api";
 import { fontStyle } from "@/lib/fonts";
+import { getLook } from "@/lib/looks";
 import { albumPath, countLabel, photoUrl } from "@/lib/photo";
 import { sections, type Section } from "@/lib/site";
 import { statusOf } from "@/lib/status";
@@ -70,12 +71,16 @@ export function AlbumManager({ section, albums: saved }: { section: Section; alb
               <span className="row-empty" />
             )}
             <div className="row-text">
-              <strong className="album-type" style={fontStyle(album.font)}>
+              <strong
+                className="album-type"
+                style={section === "gta" ? fontStyle(album.font) : undefined}
+              >
                 {album.title}
               </strong>
               <Link href={`/admin/fotos?deel=${section}&album=${album.id}`}>
                 {countLabel(album.photo_count)}
               </Link>
+              {getLook(album.look) && <span>Thema {getLook(album.look)?.name}</span>}
               <StatusBadge published={album.published_at} />
             </div>
             <label className="check">

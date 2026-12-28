@@ -33,14 +33,6 @@ export const textGroups = [
     name: "Flightsim",
     texts: [
       {
-        key: "flightsim.uitnodiging",
-        label: "Uitnodiging op de voorpagina",
-        max: 200,
-        long: true,
-        standard: "Foto’s van boven de wolken, gemaakt in de simulator.",
-      },
-      { key: "flightsim.knop", label: "Knop", max: 40, standard: "Vlieg mee" },
-      {
         key: "flightsim.google",
         label: "Omschrijving voor Google",
         max: 160,

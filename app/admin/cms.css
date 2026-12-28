@@ -951,7 +951,7 @@ progress::-moz-progress-bar {
   aspect-ratio: 3 / 2;
   object-fit: cover;
 }
-:is(.font-choices, .cover-choices, .theme-choices) input {
+:is(.font-choices, .cover-choices, .theme-choices, .look-choices) input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -960,13 +960,94 @@ progress::-moz-progress-bar {
   opacity: 0;
   cursor: pointer;
 }
-:is(.font-choices, .cover-choices, .theme-choices) label:has(:checked) {
+:is(.font-choices, .cover-choices, .theme-choices, .look-choices) label:has(:checked) {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
 }
-:is(.font-choices, .cover-choices, .theme-choices) label:has(:focus-visible) {
+:is(.font-choices, .cover-choices, .theme-choices, .look-choices) label:has(:focus-visible) {
   box-shadow: 0 0 0 9px color-mix(in srgb, var(--gold) 45%, transparent);
 }
+/* Albumthema's kiezen; de tekeningen zelf staan in components/looks. */
+.look-sample {
+  grid-column: 1 / -1;
+}
+.look-sample + .form {
+  grid-column: 1 / -1;
+}
+.look-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.look-tools input[type="search"] {
+  flex: 0 1 320px;
+  min-width: 0;
+}
+.look-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.look-tabs button {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.look-tabs button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.look-tabs small {
+  opacity: 0.75;
+}
+.look-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(46%, 180px), 1fr));
+  gap: 12px;
+  max-height: min(62vh, 560px);
+  margin-top: 14px;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.look-choices label {
+  position: relative;
+  display: grid;
+  align-content: start;
+  background: var(--panel);
+  cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px auto 142px;
+}
+.look-choices strong {
+  padding: 8px 12px 10px;
+  font-family: var(--look-font), var(--display);
+  font-size: calc(1.15rem * var(--look-scale));
+  font-weight: var(--look-weight);
+  line-height: 1.5rem;
+}
+.look-thumb {
+  position: relative;
+  display: block;
+  height: 96px;
+  overflow: hidden;
+  background: var(--k-S);
+}
+.look-thumb svg {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 312px;
+  translate: -67.5%;
+}
+
 /* Wat je met de Tab-toets bereikt, mag niet achter de vaste balk verdwijnen. */
 .modal:has(.album-editor) {
   scroll-padding-bottom: 110px;

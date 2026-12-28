@@ -29,6 +29,8 @@ export type Album = {
   is_featured: boolean;
   /** Een id uit lib/fonts.ts; ontbreekt zolang die migratie niet is uitgevoerd. */
   font?: string;
+  /** Een id uit lib/looks, alleen in het portfolio; ontbreekt zolang die migratie niet is uitgevoerd. */
+  look?: string | null;
   sort_order: number;
   created_at: string;
   published_at?: string | null;

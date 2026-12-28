@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PhotoRows } from "@/components/folio/photo-rows";
 import { TornPrint } from "@/components/folio/torn-print";
+import { Postcard } from "@/components/looks/scene";
+import { Sign } from "@/components/looks/sign";
+import "@/components/looks/looks.css";
 import { Letters } from "@/components/letters";
 import { Pager } from "@/components/pager";
+import { getLook, lookVars } from "@/lib/looks";
 import { albumPath, countLabel, photoUrl } from "@/lib/photo";
 import { getAlbums, getPhotoPage, getTexts, pageNumber } from "@/lib/queries";
 
@@ -27,18 +31,30 @@ export default async function WorkPage({ searchParams }: PageProps<"/werk">) {
       {total === 0 && <p className="folio-lead">Hier hangt nog niets. Kom gauw terug.</p>}
       {page === 1 && albums.length > 0 && (
         <ul className="covers">
-          {albums.map((album) => (
-            <li key={album.id}>
-              <Link href={albumPath(album)}>
-                <TornPrint id={album.id}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photoUrl(album.cover_large_path!)} alt="" loading="lazy" />
-                </TornPrint>
-                <span className="covers-title">{album.title}</span>
-                <span className="covers-count">{countLabel(album.photo_count)}</span>
-              </Link>
-            </li>
-          ))}
+          {albums.map((album) => {
+            const look = getLook(album.look);
+            return (
+              <li key={album.id}>
+                <Link
+                  href={albumPath(album)}
+                  className={look ? "look" : undefined}
+                  style={look ? lookVars(look) : undefined}
+                >
+                  {look && <Postcard look={look} />}
+                  <TornPrint id={album.id}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photoUrl(album.cover_large_path!)} alt="" loading="lazy" />
+                  </TornPrint>
+                  {look ? (
+                    <Sign look={look} title={album.title} />
+                  ) : (
+                    <span className="covers-title">{album.title}</span>
+                  )}
+                  <span className="covers-count">{countLabel(album.photo_count)}</span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
       {total > 0 && (

@@ -1,0 +1,842 @@
+/*
+ * Per thema een andere pagina: hoe hij opent, hoe de foto's liggen, wat er gebeurt als je
+ * scrolt en wat de muis doet. Welk thema wat krijgt staat in lib/looks/moves.ts.
+ * Foto's worden nergens bijgesneden: elke indeling rekent met hun eigen verhouding.
+ */
+.look-page {
+  overflow-x: clip;
+}
+.look-body {
+  position: relative;
+  container-type: inline-size;
+  /* Wat van opzij binnenkomt, mag de pagina niet breder maken. */
+  overflow-x: clip;
+}
+.look-photos {
+  width: 100%;
+}
+.lay {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lay li {
+  position: relative;
+  min-width: 0;
+}
+.lay :is(a, .lay-move) {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.lay img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lay .rows-title {
+  width: fit-content;
+}
+/* Van rand tot rand, ook als de pagina zelf smaller is. */
+.lay-track:is([data-layout="film"], [data-layout="dicht"], [data-layout="wiel"]) {
+  width: 100cqw;
+  margin-inline: calc(50% - 50cqw);
+}
+
+/* ------------------------------------------------------------------ indelingen */
+
+.lay[data-layout="rijen"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(18px, 2vw, 34px);
+}
+.lay[data-layout="rijen"] li {
+  flex: var(--ratio) 1 calc(var(--ratio) * clamp(170px, 27cqw, 430px));
+}
+.lay[data-layout="rijen"]::after {
+  content: "";
+  flex: 1000 1 0;
+}
+
+/* Afdrukken die iemand op tafel heeft uitgespreid. */
+.lay[data-layout="tafel"] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 24px 0;
+  padding-block: 20px 60px;
+}
+.lay[data-layout="tafel"] li {
+  width: min(94cqw, var(--ratio) * clamp(210px, 25cqw, 420px));
+  margin: calc(var(--r) * 2.2cqw) -1.4cqw;
+  rotate: calc(var(--r) * 6deg);
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.24));
+  transition:
+    rotate 0.6s var(--spring),
+    scale 0.6s var(--spring);
+}
+.lay[data-layout="tafel"] li:is(:hover, :focus-within) {
+  z-index: 2;
+  rotate: 0deg;
+  scale: 1.05;
+}
+
+/* Een touw met knijpers. */
+.lay[data-layout="lijn"] {
+  --gap: clamp(26px, 4cqw, 70px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(46px, 5cqw, 84px) var(--gap);
+  padding-top: 20px;
+}
+.lay[data-layout="lijn"] li {
+  flex: 0 1 calc(var(--ratio) * clamp(200px, 25cqw, 400px));
+  padding-top: 26px;
+}
+.lay[data-layout="lijn"] li::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: calc(var(--gap) / -2);
+  left: calc(var(--gap) / -2);
+  height: 34px;
+  border-bottom: 2px solid var(--soft);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+.lay[data-layout="lijn"] .lay-move {
+  rotate: calc(var(--r) * 1.8deg);
+  transform-origin: 50% 0;
+  transition: rotate 0.9s var(--spring);
+}
+.lay[data-layout="lijn"] li:is(:hover, :focus-within) .lay-move {
+  rotate: calc(var(--r) * -3deg);
+}
+.lay[data-layout="lijn"] a {
+  position: relative;
+}
+.lay[data-layout="lijn"] a::before,
+.lay[data-layout="lijn"] a::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -17px;
+  left: 16%;
+  width: 11px;
+  height: 36px;
+  background: linear-gradient(90deg, #b98a52 0 46%, #8d6435 46% 54%, #cfa269 54%);
+  clip-path: polygon(8% 0, 92% 0, 100% 58%, 78% 100%, 22% 100%, 0 58%);
+}
+.lay[data-layout="lijn"] a::after {
+  right: 16%;
+  left: auto;
+}
+
+/* Museumzaal: één werk tegelijk, om en om groot, links en rechts. */
+.lay[data-layout="zaal"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(56px, 9cqw, 170px);
+}
+.lay[data-layout="zaal"] li {
+  width: min(100%, var(--ratio) * 82svh);
+  align-self: center;
+}
+.lay[data-layout="zaal"] li:nth-child(4n + 2) {
+  width: min(62%, var(--ratio) * 64svh);
+  align-self: flex-start;
+}
+.lay[data-layout="zaal"] li:nth-child(4n + 4) {
+  width: min(62%, var(--ratio) * 64svh);
+  align-self: flex-end;
+}
+
+/* Een wandeling: om en om, met een stippellijn van halte naar halte. */
+.lay[data-layout="route"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3cqw, 56px);
+}
+.lay[data-layout="route"] li {
+  width: min(56%, var(--ratio) * 62svh);
+}
+.lay[data-layout="route"] li:nth-child(even) {
+  align-self: flex-end;
+}
+.lay[data-layout="route"] li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: calc(100% - 13px);
+  width: 26px;
+  height: 26px;
+  border: 6px solid var(--gold);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.lay[data-layout="route"] li:nth-child(even)::before {
+  left: -13px;
+}
+.lay[data-layout="route"] li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(50% + 11px);
+  left: 100%;
+  width: 14cqw;
+  height: calc(100% + 2cqw);
+  border: dashed var(--gold);
+  border-width: 4px 4px 0 0;
+  border-radius: 0 70px 0 0;
+}
+.lay[data-layout="route"] li:nth-child(even)::after {
+  right: 100%;
+  left: auto;
+  border-width: 4px 0 0 4px;
+  border-radius: 70px 0 0;
+}
+.lay[data-layout="route"] a {
+  position: relative;
+  z-index: 1;
+}
+
+/* Een stapel: elke foto schuift over de vorige heen. */
+.lay[data-layout="stapel"] li {
+  position: sticky;
+  top: 7svh;
+  display: grid;
+  place-items: center;
+  height: 88svh;
+}
+.lay[data-layout="stapel"] li:not(:last-child) {
+  margin-bottom: 12svh;
+}
+.lay[data-layout="stapel"] .lay-move {
+  width: min(94cqw - 2 * var(--gutter), var(--ratio) * 74svh);
+  rotate: calc(var(--r) * 3.4deg);
+  filter: drop-shadow(0 8px 18px rgb(0 0 0 / 0.3));
+}
+.lay[data-layout="stapel"] .rows-title {
+  padding: 4px 10px;
+  background: var(--bg);
+}
+
+.lay[data-layout="kolommen"] {
+  columns: 3 300px;
+  column-gap: clamp(14px, 2cqw, 34px);
+}
+.lay[data-layout="kolommen"] li {
+  break-inside: avoid;
+  padding-bottom: clamp(14px, 2cqw, 34px);
+}
+
+/* Een opengeslagen boek, twee bladzijden naast elkaar. */
+.lay[data-layout="boek"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: clamp(34px, 5cqw, 80px);
+  perspective: 2200px;
+}
+.lay[data-layout="boek"] li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 8%;
+  background:
+    linear-gradient(90deg, transparent 82%, rgb(60 40 10 / 0.2)), light-dark(#fffdf6, #25221d);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.16);
+}
+.lay[data-layout="boek"] li:nth-child(even) {
+  background:
+    linear-gradient(-90deg, transparent 82%, rgb(60 40 10 / 0.2)), light-dark(#fffdf6, #25221d);
+}
+.lay[data-layout="boek"] li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 50%;
+}
+.lay[data-layout="boek"] .lay-move {
+  width: min(100%, var(--ratio) * 41cqw);
+}
+
+.lay[data-layout="dicht"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.lay[data-layout="dicht"] li {
+  flex: var(--ratio) 1 calc(var(--ratio) * 24cqw);
+}
+.lay[data-layout="dicht"] li:nth-child(7n + 1) {
+  flex-basis: calc(var(--ratio) * 36cqw);
+}
+.lay[data-layout="dicht"]::after {
+  content: "";
+  flex: 1000 1 0;
+}
+.lay[data-layout="dicht"] .rows-title {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 5px 12px;
+  background: var(--bg);
+}
+
+/* Treden: elke foto een stap verder. */
+.lay[data-layout="trap"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.lay[data-layout="trap"] li {
+  --step: 0;
+  width: min(46%, var(--ratio) * 54svh);
+  margin-top: -2.5cqw;
+  margin-left: calc(var(--step) * 18%);
+}
+.lay[data-layout="trap"] li:first-child {
+  margin-top: 0;
+}
+.lay[data-layout="trap"] li:nth-child(6n + 2),
+.lay[data-layout="trap"] li:nth-child(6n) {
+  --step: 1;
+}
+.lay[data-layout="trap"] li:nth-child(6n + 3),
+.lay[data-layout="trap"] li:nth-child(6n + 5) {
+  --step: 2;
+}
+.lay[data-layout="trap"] li:nth-child(6n + 4) {
+  --step: 3;
+}
+.lay[data-layout="trap"] li:is(:hover, :focus-within) {
+  z-index: 2;
+}
+
+/* Een wiel dat je rondtrekt: het midden staat rechtop, de rest draait weg. */
+.lay[data-layout="wiel"] {
+  display: flex;
+  align-items: center;
+  gap: 1.5cqw;
+  padding: 30px 22cqw 90px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  cursor: grab;
+}
+.lay[data-layout="wiel"][data-held] {
+  cursor: grabbing;
+}
+.lay[data-layout="wiel"] li {
+  flex: none;
+  width: min(78cqw, var(--ratio) * min(60svh, 18cqw + 250px));
+}
+.lay[data-layout="wiel"] img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Zonder scrolleffecten is de film een strook die je opzij schuift. */
+.lay[data-layout="film"] {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding: 20px var(--gutter);
+  overflow-x: auto;
+}
+.lay[data-layout="film"] li {
+  flex: none;
+  width: calc(var(--ratio) * var(--tall));
+}
+.lay-track[data-layout="film"] {
+  --tall: min(68svh, 74cqw);
+}
+
+@media (max-width: 640px) {
+  .lay[data-layout="route"] li {
+    width: min(84%, var(--ratio) * 62svh);
+  }
+  .lay[data-layout="route"] li::after {
+    width: 7cqw;
+    border-radius: 0 24px 0 0;
+  }
+  .lay[data-layout="route"] li:nth-child(even)::after {
+    border-radius: 24px 0 0;
+  }
+  .lay[data-layout="zaal"] li:nth-child(even) {
+    width: min(82%, var(--ratio) * 64svh);
+  }
+  .lay[data-layout="kolommen"] {
+    columns: 2;
+  }
+  .lay[data-layout="trap"] li {
+    width: min(78%, var(--ratio) * 54svh);
+    margin-top: 14px;
+    margin-left: calc(var(--step) * 7.3%);
+  }
+  .lay[data-layout="boek"] li {
+    padding: 6%;
+  }
+  .lay[data-layout="dicht"] li {
+    flex-basis: calc(var(--ratio) * 46cqw);
+  }
+  .lay[data-layout="rijen"] li {
+    flex-basis: calc(var(--ratio) * 44cqw);
+  }
+  .lay[data-layout="lijn"] li {
+    flex-basis: calc(var(--ratio) * 58cqw);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* De pagina staat stil en de film rijdt voorbij. */
+    .lay-track[data-layout="film"] {
+      --pad: 12cqw;
+      --long: calc(var(--sum) * var(--tall) + (var(--n) - 1) * 2cqw + 2 * var(--pad));
+      height: calc(100svh + max(0px, var(--long) - 100cqw));
+      overflow: clip;
+      view-timeline: --baan block;
+    }
+    .lay[data-layout="film"] {
+      position: sticky;
+      top: 0;
+      width: max(100cqw, var(--long));
+      height: 100svh;
+      padding: 0 var(--pad);
+      overflow: visible;
+      animation: lay-film linear both;
+      animation-timeline: --baan;
+      animation-range: contain 0% contain 100%;
+    }
+    .lay[data-layout="wiel"] li {
+      animation: lay-wheel linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+@keyframes lay-film {
+  to {
+    transform: translateX(calc(100cqw - max(100cqw, var(--long))));
+  }
+}
+@keyframes lay-wheel {
+  from {
+    transform: translateY(90px) rotate(-13deg) scale(0.74);
+  }
+  50% {
+    transform: none;
+  }
+  to {
+    transform: translateY(90px) rotate(13deg) scale(0.74);
+  }
+}
+
+/* --------------------------------------------------------------- scrolleffecten */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .look-photos[data-scroll] .lay-move {
+      animation: linear both;
+      animation-timeline: view();
+      /* Klaar zodra de foto helemaal in beeld is, ook onder aan de pagina. */
+      animation-range: entry 0% entry 90%;
+      will-change: transform;
+    }
+    .look-photos[data-scroll="opklap"] .lay-move {
+      animation-name: lay-opklap;
+      transform-origin: 50% 100%;
+    }
+    .look-photos[data-scroll="schuif"] .lay-move {
+      animation-name: lay-schuif;
+    }
+    .look-photos[data-scroll="val"] .lay-move {
+      animation-name: lay-val;
+    }
+    .look-photos[data-scroll="ontwikkel"] .lay-move {
+      animation-name: lay-ontwikkel;
+    }
+    .look-photos[data-scroll="zwaai"] .lay-move {
+      animation-name: lay-zwaai;
+      transform-origin: 50% -30px;
+    }
+    .look-photos[data-scroll="zoom"] .lay-move {
+      animation-name: lay-zoom;
+    }
+    .look-photos[data-scroll="rol"] .lay-move {
+      animation-name: lay-rol;
+    }
+    .look-photos[data-scroll="wis"] .lay-move {
+      animation-name: lay-wis;
+    }
+    .look-photos[data-scroll="drijf"] .lay-move {
+      animation-name: lay-drijf;
+      animation-range: cover;
+    }
+    .look-photos[data-scroll="kantel"] .lay-move {
+      animation-name: lay-kantel;
+      transform-origin: calc(50% + var(--side) * 50%) 50%;
+    }
+    .look-photos[data-scroll="mist"] .lay-move {
+      animation-name: lay-mist;
+    }
+    .look-photos[data-scroll="golf"] .lay-move {
+      animation-name: lay-golf;
+      animation-range: cover;
+    }
+  }
+}
+@keyframes lay-opklap {
+  from {
+    transform: perspective(1100px) rotateX(-82deg);
+  }
+}
+@keyframes lay-schuif {
+  from {
+    transform: translateX(calc(var(--side) * 46cqw));
+  }
+}
+@keyframes lay-val {
+  from {
+    opacity: 0;
+    transform: translateY(-120px) rotate(calc(var(--side) * 16deg)) scale(1.5);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes lay-ontwikkel {
+  from {
+    filter: grayscale(1) sepia(0.5) brightness(2.1) contrast(0.35);
+  }
+  55% {
+    filter: grayscale(1) sepia(0.4) brightness(1.2) contrast(0.8);
+  }
+  to {
+    filter: none;
+  }
+}
+@keyframes lay-zwaai {
+  from {
+    transform: rotate(calc(var(--side) * 24deg));
+  }
+  45% {
+    transform: rotate(calc(var(--side) * -9deg));
+  }
+  75% {
+    transform: rotate(calc(var(--side) * 4deg));
+  }
+}
+@keyframes lay-zoom {
+  from {
+    transform: scale(0.35);
+  }
+}
+@keyframes lay-rol {
+  from {
+    transform: translateX(calc(var(--side) * 34cqw)) rotate(calc(var(--side) * 70deg)) scale(0.7);
+  }
+}
+@keyframes lay-wis {
+  from {
+    clip-path: inset(-40px 100% -40px -40px);
+  }
+  to {
+    clip-path: inset(-40px);
+  }
+}
+@keyframes lay-drijf {
+  from {
+    transform: translateY(calc(40px + var(--r) * 50px));
+  }
+  to {
+    transform: translateY(calc(-40px - var(--r) * 50px));
+  }
+}
+@keyframes lay-kantel {
+  from {
+    transform: perspective(1300px) rotateY(calc(var(--side) * 78deg));
+  }
+}
+@keyframes lay-mist {
+  from {
+    opacity: 0;
+    filter: blur(16px);
+    transform: scale(1.06);
+  }
+}
+@keyframes lay-golf {
+  0% {
+    transform: translateX(-26px) rotate(-2.6deg);
+  }
+  25% {
+    transform: translateX(22px) rotate(2deg);
+  }
+  50% {
+    transform: none;
+  }
+  75% {
+    transform: translateX(-22px) rotate(-2deg);
+  }
+  100% {
+    transform: translateX(26px) rotate(2.6deg);
+  }
+}
+
+/* -------------------------------------------------------------------- openingen */
+
+.look-page[data-opening="hoog"] .look-band > * {
+  --h: max(30cqw, 54svh);
+}
+.look-page[data-opening="hoog"] .look-sky {
+  height: max(30cqw, 84svh);
+}
+.look-page[data-opening="midden"] .look-band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.look-page[data-opening="midden"] .look-sky {
+  width: 100%;
+}
+.look-page[data-opening="midden"] .look-sign {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: fit-content;
+  max-width: calc(100cqw - 2 * var(--gutter));
+  margin-top: -2.6rem;
+  padding: 0;
+  background: none;
+}
+.look-page[data-opening="midden"] .folio-page {
+  justify-items: center;
+  padding-top: clamp(24px, 3vw, 48px);
+}
+.look-page[data-opening="midden"] .folio-lead {
+  text-align: center;
+}
+
+/* Het decor blijft staan; de foto's schuiven eroverheen. */
+.look-page[data-opening="achter"] .look-band {
+  position: sticky;
+  top: 0;
+}
+.look-page[data-opening="achter"] .look-band > * {
+  --h: max(30cqw, 50svh);
+}
+.look-page[data-opening="achter"] .look-sky {
+  height: 100svh;
+  clip-path: none !important;
+}
+.look-page[data-opening="achter"] .look-body {
+  z-index: 1;
+  margin-top: -14svh;
+}
+.look-page[data-opening="achter"] :is(.folio-lead, .rows-title, .pager) {
+  width: fit-content;
+  padding: 0.5em 0.8em;
+  background: var(--bg);
+}
+.look-page[data-opening="achter"] .folio-page {
+  padding-top: 0;
+}
+
+/* Links het decor, rechts de foto's. */
+@media (min-width: 1000px) {
+  .look-page[data-opening="naast"] {
+    display: grid;
+    grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+  }
+  .look-page[data-opening="naast"] .look-band {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+  .look-page[data-opening="naast"] .look-band > * {
+    --h: max(68cqw, 46svh);
+  }
+  .look-page[data-opening="naast"] .look-sky {
+    height: 100%;
+    clip-path: none !important;
+  }
+  .look-page[data-opening="naast"] .look-sign {
+    top: 7svh;
+    left: var(--gutter);
+    max-width: calc(100cqw - 1.4 * var(--gutter));
+  }
+  .look-page[data-opening="naast"] .look-plate {
+    font-size: calc(clamp(1.1rem, 12.4cqw * var(--fit), 6rem) * var(--look-scale));
+  }
+}
+@media (max-width: 760px) {
+  .look-page[data-opening="hoog"] .look-sky {
+    height: 66svh;
+  }
+  .look-page[data-opening="midden"] .look-band {
+    flex-direction: column;
+  }
+  .look-page[data-opening="achter"] .look-sky {
+    height: calc(100svh - 110px);
+  }
+}
+
+/* ------------------------------------------------------------- reist met je mee */
+
+.look-figure {
+  display: block;
+  width: calc(var(--size) * var(--fw));
+  height: auto;
+  overflow: visible;
+}
+.look-rider {
+  --size: clamp(46px, 5vw, 78px);
+  position: fixed;
+  z-index: 5;
+  bottom: 0;
+  left: 0;
+  display: none;
+  filter: drop-shadow(0 1px 0 var(--bg)) drop-shadow(0 2px 4px rgb(0 0 0 / 0.3));
+  pointer-events: none;
+}
+.look-rider[data-gait="vliegen"] {
+  bottom: 22px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .look-rider {
+      display: block;
+      animation: look-ride linear both;
+      animation-timeline: scroll(root);
+    }
+    .look-rider > span {
+      display: block;
+      transform-origin: 50% 100%;
+      animation: look-gait 0.9s ease-in-out infinite alternate;
+    }
+    .look-rider[data-gait="varen"] > span {
+      --lean: 4deg;
+      animation-duration: 2.2s;
+    }
+    .look-rider[data-gait="lopen"] > span {
+      --lean: 5deg;
+      --hop: -7px;
+      animation-duration: 0.45s;
+    }
+    .look-rider[data-gait="vliegen"] > span {
+      --lean: 3deg;
+      --hop: -14px;
+      animation-duration: 1.7s;
+    }
+    .look-rider[data-gait="rollen"] > span {
+      transform-origin: 50% 50%;
+      animation: look-roll linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes look-ride {
+  from {
+    transform: translateX(-60%);
+  }
+  to {
+    transform: translateX(calc(100vw - 60%));
+  }
+}
+@keyframes look-gait {
+  from {
+    transform: rotate(calc(var(--lean, 0.6deg) * -1));
+  }
+  to {
+    transform: translateY(var(--hop, -2px)) rotate(var(--lean, 0.6deg));
+  }
+}
+@keyframes look-roll {
+  to {
+    transform: rotate(1800deg);
+  }
+}
+
+/* ------------------------------------------------------------------------ muis */
+
+.look-mouse {
+  position: fixed;
+  z-index: 6;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.look-mouse canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mouse-pal {
+  --size: 62px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  filter: drop-shadow(0 1px 0 var(--bg)) drop-shadow(0 4px 5px rgb(0 0 0 / 0.28));
+  transition: opacity 0.4s;
+}
+:is(.mouse-pal, .mouse-lamp, .mouse-finder)[data-on] {
+  opacity: 1;
+}
+.mouse-lamp {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 620px;
+  height: 620px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    light-dark(rgb(255 214 120 / 0.4), rgb(255 214 120 / 0.5)),
+    light-dark(rgb(255 190 80 / 0.16), rgb(255 190 80 / 0.22)) 45%,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.mouse-finder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.mouse-finder i {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: solid var(--gold-text);
+  border-width: 3px 0 0 3px;
+  transition: border-color 0.2s;
+}
+.mouse-finder[data-sharp] i {
+  border-color: light-dark(#16904a, #55e08d);
+}
+.mouse-finder i:nth-child(2) {
+  right: 0;
+  rotate: 90deg;
+}
+.mouse-finder i:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  rotate: 180deg;
+}
+.mouse-finder i:nth-child(4) {
+  bottom: 0;
+  rotate: 270deg;
+}
+.lay a {
+  transition: transform 0.25s ease-out;
+}
+.look-page:has([data-mouse="magneet"]) .lay a {
+  transition: none;
+}
+.look-page:has([data-mouse="wind"]) .lay .rows-image {
+  transform-origin: 50% 0;
+  rotate: calc(var(--wind, 0) * 2.6deg);
+}

@@ -1,0 +1,535 @@
+/*
+ * Albumthema's. Elk album is een uitklapboek: een lucht, een rij huizen of bomen, en
+ * daarvoor het herkenningspunt, geknipt uit papier. 's Nachts gaan de lampen aan.
+ */
+.look-band {
+  position: relative;
+  container-type: inline-size;
+}
+.look-band > * {
+  --h: max(30cqw, 250px);
+  --w: calc(var(--h) * 10 / 3);
+}
+.look-sky {
+  position: relative;
+  height: var(--h);
+  overflow: hidden;
+  background: var(--k-S);
+}
+/* Smaller dan het decor: schuif naar het herkenningspunt. */
+.look-band .look-scene {
+  position: absolute;
+  bottom: 0;
+  left: min(0px, max(100cqw - var(--w), 50cqw - var(--w) * 0.675));
+  display: block;
+  width: var(--w);
+}
+/* De muis kan het decor laten schuiven (diepte) of laten zwiepen (wind). */
+.look-band .look-far {
+  translate: calc(var(--mx, 0) * -18px) calc(var(--my, 0) * -8px);
+}
+.look-band .look-row {
+  translate: calc(var(--mx, 0) * -44px) 0;
+}
+.look-band .look-hero {
+  translate: calc(var(--mx, 0) * -84px) calc(var(--my, 0) * -10px);
+}
+.look-band .look-air {
+  translate: calc(var(--mx, 0) * 60px) calc(var(--my, 0) * 30px);
+}
+.look-band :is(.look-row, .look-hero) .look-pop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  rotate: calc(var(--wind, 0) * 3.4deg);
+}
+/* Een dun schaduwrandje, zoals papier dat net los staat van wat erachter zit. */
+.look-band .look-hero {
+  filter: drop-shadow(0 2px 5px rgb(0 0 0 / 0.16));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .look-band :is(.look-pop, .look-fly) {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  .look-band .look-pop {
+    animation: look-pop 0.95s var(--spring) calc(var(--i) * 32ms + 0.1s) backwards;
+  }
+  .look-band .look-fly {
+    animation:
+      look-fly 1.3s var(--out) calc(var(--i) * 40ms + 0.3s) backwards,
+      look-bob calc(4.5s + var(--i) * 0.13s) ease-in-out 1.6s infinite alternate;
+  }
+  .look-band .look-row .look-pop:hover {
+    animation: look-nudge 0.7s var(--spring);
+  }
+  @supports (animation-timeline: scroll()) {
+    .look-band .look-far,
+    .look-band .look-row {
+      animation: look-sink linear both;
+      animation-timeline: view();
+      animation-range: exit;
+    }
+    .look-band .look-far {
+      --sink: 74px;
+    }
+    .look-band .look-row {
+      --sink: 34px;
+    }
+  }
+}
+@keyframes look-pop {
+  from {
+    transform: scaleY(0) skewX(9deg);
+  }
+}
+@keyframes look-fly {
+  from {
+    opacity: 0;
+    transform: translate(-220px, 26px) rotate(-5deg);
+  }
+}
+@keyframes look-bob {
+  to {
+    translate: 0 -9px;
+  }
+}
+@keyframes look-nudge {
+  30% {
+    transform: scaleY(1.08) skewX(-3deg);
+  }
+}
+@keyframes look-sink {
+  to {
+    transform: translateY(var(--sink));
+  }
+}
+
+/* ------------------------------------------------------------- door de lucht */
+
+.look-air {
+  position: absolute;
+  inset: 0;
+}
+.look-air svg {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  opacity: 0.85;
+}
+.look-air[data-move="drift"] svg {
+  height: calc(var(--s) * 0.8);
+  opacity: 0.62;
+}
+.look-air:is([data-move="fall"], [data-move="rain"], [data-move="rise"]) svg {
+  top: calc(var(--t) * 92%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .look-air:is([data-move="fall"], [data-move="rain"]) svg {
+    top: -40px;
+    animation: look-fall calc(8s + var(--t) * 9s) linear calc(var(--t) * -17s) infinite;
+  }
+  .look-air[data-move="rain"] svg {
+    animation-duration: calc(0.75s + var(--t) * 0.5s);
+  }
+  .look-air[data-move="rise"] svg {
+    top: 100%;
+    animation: look-rise calc(9s + var(--t) * 8s) linear calc(var(--t) * -17s) infinite;
+  }
+  .look-air[data-move="blink"] svg {
+    animation: look-blink calc(1.8s + var(--t) * 3s) ease-in-out calc(var(--t) * -4s) infinite
+      alternate;
+  }
+  .look-air[data-move="wander"] svg {
+    animation: look-wander calc(7s + var(--t) * 7s) ease-in-out calc(var(--t) * -9s) infinite
+      alternate;
+  }
+  .look-air[data-move="cross"] svg {
+    left: -60px;
+    animation: look-cross calc(24s + var(--t) * 16s) linear calc(var(--t) * -38s) infinite;
+  }
+  .look-air[data-move="drift"] svg {
+    animation: look-wander calc(26s + var(--t) * 20s) ease-in-out calc(var(--t) * -20s) infinite
+      alternate;
+  }
+}
+@keyframes look-fall {
+  to {
+    transform: translate(calc(var(--t) * 90px - 60px), calc(var(--h) + 60px)) rotate(400deg);
+  }
+}
+.look-air[data-move="rain"] svg {
+  opacity: 0.5;
+  rotate: 8deg;
+}
+@keyframes look-rise {
+  to {
+    transform: translate(calc(var(--t) * 70px - 35px), calc(var(--h) * -1 - 40px));
+  }
+}
+@keyframes look-blink {
+  from {
+    opacity: 0.12;
+    transform: scale(0.6);
+  }
+}
+@keyframes look-wander {
+  50% {
+    transform: translate(34px, -22px) rotate(9deg);
+  }
+  to {
+    transform: translate(72px, 12px) rotate(-7deg);
+  }
+}
+@keyframes look-cross {
+  50% {
+    transform: translate(50vw, -26px);
+  }
+  to {
+    transform: translate(calc(100vw + 140px), 18px);
+  }
+}
+
+/* --------------------------------------------------------------- titelborden */
+
+.look-sign {
+  --size: calc(6.1cqw * var(--fit));
+  margin: 0;
+  color: var(--k-ink);
+}
+.folio .look-sign,
+.look-sign {
+  font:
+    var(--look-weight) 1rem/1.08 var(--look-font),
+    var(--display);
+  letter-spacing: 0;
+  font-variant-ligatures: no-common-ligatures;
+}
+.look-band .look-sign {
+  position: absolute;
+  top: clamp(18px, 3cqw, 58px);
+  left: max(var(--gutter), (100cqw - 1760px) / 2 + var(--gutter));
+  max-width: 47cqw;
+}
+.look-sign a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.look-plate {
+  display: block;
+  position: relative;
+  width: fit-content;
+  padding: 0.3em 0.62em 0.34em;
+  background: var(--k-bg);
+  color: var(--k-ink);
+  font-size: calc(clamp(1.1rem, 6.1cqw * var(--fit), 7rem) * var(--look-scale));
+  text-align: left;
+  overflow-wrap: anywhere;
+  transform-origin: 1.4em 0;
+}
+.look-line {
+  display: block;
+}
+.look-band[data-small] .look-plate {
+  font-size: calc(clamp(1.1rem, 4.6cqw * var(--fit), 5rem) * var(--look-scale));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .look-band .look-plate {
+    animation: look-hang 1.5s var(--spring) 0.15s backwards;
+  }
+}
+@keyframes look-hang {
+  from {
+    opacity: 0;
+    transform: translateY(-46px) rotate(-5deg);
+  }
+}
+/* Schroefjes in de hoeken. */
+:is([data-sign="emaille"], [data-sign="plaat"], [data-sign="staal"], [data-sign="hout"])
+  .look-plate::before {
+  content: "";
+  position: absolute;
+  inset: max(5px, 0.11em);
+  --dot: radial-gradient(circle closest-side, var(--k-edge) 86%, transparent);
+  background:
+    var(--dot) 0 0,
+    var(--dot) 100% 0,
+    var(--dot) 0 100%,
+    var(--dot) 100% 100%;
+  background-size: max(4px, 0.075em) max(4px, 0.075em);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+[data-sign="emaille"] .look-plate {
+  border: max(2px, 0.045em) solid var(--k-edge);
+  border-radius: 0.14em;
+  outline: max(2px, 0.05em) solid var(--k-bg);
+}
+[data-sign="plaat"] .look-plate {
+  border: max(2px, 0.05em) solid var(--k-edge);
+  border-radius: 0.06em;
+}
+[data-sign="staal"] .look-plate {
+  border-radius: 0.05em;
+  box-shadow: inset 0 0 0 max(2px, 0.03em) color-mix(in srgb, var(--k-edge) 70%, transparent);
+}
+[data-sign="hout"] .look-plate {
+  padding-inline: 0.72em;
+  background:
+    repeating-linear-gradient(
+      178deg,
+      transparent 0 0.42em,
+      color-mix(in srgb, var(--k-edge) 38%, transparent) 0.42em 0.45em
+    ),
+    var(--k-bg);
+  clip-path: polygon(0.6% 7%, 30% 0, 71% 5%, 99.5% 1%, 100% 94%, 64% 100%, 28% 95%, 0 99%);
+}
+[data-sign="marmer"] .look-plate,
+[data-sign="steen"] .look-plate {
+  padding: 0.4em 0.7em 0.44em;
+  box-shadow:
+    inset 0 0 0 max(3px, 0.08em) var(--k-bg),
+    inset 0 0 0 max(4px, 0.105em) var(--k-edge);
+  text-shadow: 0 0.02em 0 color-mix(in srgb, var(--k-bg) 40%, white);
+}
+[data-sign="steen"] .look-plate {
+  box-shadow: none;
+  clip-path: polygon(1% 5%, 38% 0, 97% 3%, 100% 60%, 98.5% 97%, 52% 100%, 3% 96%, 0 42%);
+}
+[data-sign="muur"] .look-plate {
+  box-shadow:
+    inset 0 0 0 max(3px, 0.07em) var(--k-bg),
+    inset 0 0 0 max(5px, 0.12em) var(--k-edge);
+}
+/* Elke letter op zijn eigen tegel. */
+[data-sign="tegel"] .look-plate {
+  padding: 0;
+  background: none;
+}
+[data-sign="tegel"] .letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.18em 0.42em;
+}
+[data-sign="tegel"] .look-line + .look-line {
+  margin-top: 0.14em;
+}
+[data-sign="tegel"] .word {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+[data-sign="tegel"] .word > span {
+  display: grid;
+  place-items: center;
+  min-width: 0.98em;
+  height: 1.3em;
+  padding-inline: 0.06em;
+  background:
+    radial-gradient(circle at 0 0, var(--k-edge) 0.13em, transparent 0.14em),
+    radial-gradient(circle at 100% 0, var(--k-edge) 0.13em, transparent 0.14em),
+    radial-gradient(circle at 0 100%, var(--k-edge) 0.13em, transparent 0.14em),
+    radial-gradient(circle at 100% 100%, var(--k-edge) 0.13em, transparent 0.14em), var(--k-bg);
+  box-shadow: inset 0 0 0 max(1px, 0.018em) color-mix(in srgb, var(--k-edge) 55%, var(--k-bg));
+}
+[data-sign="lichtbak"] .look-plate {
+  border-radius: 0.18em;
+  box-shadow: 0 0 1.1em color-mix(in srgb, var(--k-bg) 45%, transparent);
+}
+[data-sign="led"] .look-plate {
+  border: max(2px, 0.05em) solid var(--k-edge);
+  border-radius: 0.1em;
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.34) 0 1px, transparent 1px 4px), var(--k-bg);
+  text-shadow: 0 0 0.35em color-mix(in srgb, var(--k-ink) 60%, transparent);
+}
+[data-sign="neon"] .look-plate {
+  border: max(2px, 0.045em) solid var(--k-edge);
+  border-radius: 0.3em;
+  box-shadow:
+    0 0 0.4em var(--k-edge),
+    inset 0 0 0.4em color-mix(in srgb, var(--k-edge) 60%, transparent);
+  text-shadow: 0 0 0.24em var(--k-ink);
+}
+[data-sign="lijst"] .look-plate {
+  border: max(3px, 0.09em) double var(--k-edge);
+  padding: 0.36em 0.7em 0.4em;
+}
+/* Een spandoek met zwaluwstaarten. */
+[data-sign="doek"] .look-plate {
+  padding: 0.3em 1.05em 0.34em;
+  box-shadow:
+    inset 0 max(3px, 0.07em) 0 var(--k-edge),
+    inset 0 min(-3px, -0.07em) 0 var(--k-edge);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.46em) 50%, 100% 100%, 0 100%, 0.46em 50%);
+}
+[data-sign="papier"] .look-plate {
+  padding: 0.34em 0.7em 0.42em;
+  border-bottom: max(3px, 0.07em) solid var(--k-edge);
+  rotate: -1.6deg;
+}
+[data-sign="krijt"] .look-plate {
+  border: max(4px, 0.12em) solid var(--k-edge);
+  border-radius: 0.05em;
+}
+/* Een blad uit een schrift, met kantlijn en gaatjes. */
+[data-sign="schrift"] .look-plate {
+  padding: 0.3em 0.7em 0.36em 1.25em;
+  rotate: -1.8deg;
+  background:
+    radial-gradient(circle, var(--k-S) 0.09em, transparent 0.1em) 0.1em 0 / 0.5em 0.62em repeat-y,
+    linear-gradient(var(--k-edge), var(--k-edge)) 0.92em 0 / max(1px, 0.02em) 100% no-repeat,
+    repeating-linear-gradient(transparent 0 0.5em, #b9c6e4 0.5em 0.52em),
+    var(--k-bg);
+}
+@media (max-width: 760px) {
+  .look-band .look-sign {
+    position: relative;
+    top: auto;
+    left: auto;
+    max-width: none;
+    margin-bottom: -1px;
+    padding: 22px var(--gutter) 7px;
+    background: var(--k-S);
+  }
+  .look-band {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .look-plate {
+    font-size: calc(clamp(1.3rem, 10.4cqw * var(--fit), 4rem) * var(--look-scale));
+  }
+  .look-band[data-small] .look-plate {
+    font-size: calc(clamp(1.2rem, 9cqw * var(--fit), 3rem) * var(--look-scale));
+  }
+}
+
+/* --------------------------------------------- lijstjes; de foto blijft altijd heel */
+
+.look-photos .rows-image {
+  display: block;
+}
+.look-photos[data-frame="wit"] .rows-image {
+  padding: clamp(6px, 0.7vw, 12px);
+  background: #fffdf8;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.16);
+}
+.look-photos[data-frame="tape"] .rows-image {
+  position: relative;
+  padding: clamp(6px, 0.7vw, 12px);
+  background: #fffdf8;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.16);
+}
+.look-photos[data-frame="tape"] .rows-image::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 92px;
+  height: 25px;
+  background: color-mix(in srgb, var(--k-C) 78%, transparent);
+  clip-path: polygon(
+    0 0,
+    3% 20%,
+    0 40%,
+    3% 60%,
+    0 80%,
+    3% 100%,
+    97% 100%,
+    100% 80%,
+    97% 60%,
+    100% 40%,
+    97% 20%,
+    100% 0
+  );
+  translate: -50%;
+  rotate: -3deg;
+}
+.look-photos[data-frame="goud"] .rows-image {
+  padding: clamp(5px, 0.55vw, 9px);
+  border: clamp(5px, 0.55vw, 9px) solid #b98f3e;
+  background: #2b1d10;
+  outline: 1px solid #8a6526;
+}
+.look-photos[data-frame="tegel"] .rows-image {
+  --tile: clamp(16px, 1.7vw, 26px);
+  padding: var(--tile);
+  background:
+    radial-gradient(circle, transparent 24%, var(--k-A) 25% 37%, transparent 38%) 0 0 / var(--tile)
+      var(--tile) round,
+    radial-gradient(circle at 0 0, var(--k-C) 24%, transparent 25%) 0 0 / var(--tile) var(--tile)
+      round,
+    radial-gradient(circle at 100% 100%, var(--k-C) 24%, transparent 25%) 0 0 / var(--tile)
+      var(--tile) round,
+    #fbf8ee;
+}
+.look-photos[data-frame="film"] .rows-image {
+  --hole: clamp(16px, 1.6vw, 24px);
+  padding-block: var(--hole);
+  background:
+    radial-gradient(#f5f1e6 0 26%, transparent 28%) 0 0 / var(--hole) var(--hole) repeat-x,
+    radial-gradient(#f5f1e6 0 26%, transparent 28%) 0 100% / var(--hole) var(--hole) repeat-x,
+    #161514;
+}
+.look-photos[data-frame="rond"] .rows-image {
+  overflow: hidden;
+  border-radius: clamp(18px, 2.4vw, 40px);
+}
+.look-photos[data-frame="gloed"] .rows-image {
+  box-shadow:
+    0 0 0 2px var(--k-C),
+    0 0 22px color-mix(in srgb, var(--k-C) 45%, transparent);
+}
+.look-photos[data-frame="strip"] .rows-image {
+  border: 4px solid #14110b;
+  box-shadow: 9px 9px 0 var(--k-A);
+}
+
+/* ------------------------------------ achter een omslag vandaan, op de pagina Werk */
+
+.covers a.look {
+  position: relative;
+  isolation: isolate;
+}
+.look-card {
+  position: absolute;
+  z-index: -1;
+  right: 5%;
+  bottom: calc(100% - 7px);
+  width: 40%;
+  aspect-ratio: 1.3;
+  padding: clamp(4px, 0.5vw, 8px);
+  background: #fffdf8;
+  box-shadow: 0 2px 9px rgb(0 0 0 / 0.2);
+  transform: translateY(34%) rotate(4deg);
+  transition: transform 0.8s var(--spring);
+}
+.look-card > span {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  background: var(--k-S);
+}
+.look-card .look-scene {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 256%;
+  translate: -67.5%;
+}
+.covers a:is(:hover, :focus-visible) .look-card {
+  transform: translateY(14%) rotate(-2deg);
+}
+.covers .look-sign {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 92%;
+  margin: -1.3rem 0 12px 14px;
+}
+.covers .look-plate {
+  font-size: calc(clamp(1.15rem, 2.5rem * var(--fit), 2.3rem) * var(--look-scale));
+}

@@ -1,30 +1,25 @@
 import Link from "next/link";
-import { Porthole } from "@/components/flight/porthole";
 import { Envelope } from "@/components/folio/envelope";
 import { Hero } from "@/components/folio/hero";
 import { PhotoRows } from "@/components/folio/photo-rows";
 import { Rip } from "@/components/folio/rip";
 import { StorySpread } from "@/components/folio/story-spread";
 import { Wall } from "@/components/folio/wall";
+import { Band } from "@/components/looks/band";
+import { getLook, lookVars } from "@/lib/looks";
 import { layOut } from "@/lib/collage";
 import { today } from "@/lib/dates";
 import { albumPath, countLabel } from "@/lib/photo";
 import { getProfile, getPublicStories, getSeries, getShowcase, getTexts } from "@/lib/queries";
 
 export default async function PortfolioPage() {
-  const [photos, sky, stories, series, profile, texts] = await Promise.all([
+  const [photos, stories, series, profile, texts] = await Promise.all([
     getShowcase("portfolio", 33),
-    getShowcase("flightsim", 16),
     getPublicStories(4),
     getSeries(4),
     getProfile(),
     getTexts(),
   ]);
-  // Wat al in een verhaal te zien is, hoeft er bij Flightsim niet nog eens bij.
-  const told = new Set(stories.flatMap(({ story }) => story.scenes.map(({ photo }) => photo.id)));
-  const fresh = sky.filter(({ id }) => !told.has(id));
-  const flights = (fresh.length > 2 ? fresh : sky).slice(0, 12);
-  const more = flights.length > 2 ? flights.slice(3) : flights;
   const { stack, above, below, ripped, wall } = layOut(photos, today());
 
   return (
@@ -61,40 +56,45 @@ export default async function PortfolioPage() {
         </section>
       )}
 
-      {series.map(({ album, photos }) => (
-        <section key={album.id} className="serie">
-          <div className="wrap serie-head">
-            <h2>
-              <Link href={albumPath(album)} className="pencil-link">
-                {album.title}
-              </Link>
-            </h2>
-            {album.description && <p>{album.description}</p>}
-          </div>
-          <PhotoRows photos={photos} strip>
-            <Link href={albumPath(album)} className="pencil-link">
-              {album.photo_count > photos.length
-                ? `Alle ${countLabel(album.photo_count)}`
-                : "Naar de serie"}
-            </Link>
-          </PhotoRows>
-        </section>
-      ))}
-
-      <section className="aloft">
-        <div className="wrap" data-photos={flights.length > 2 || undefined}>
-          <Link href="/flightsim" className="sealed-link">
-            <span className="sealed-text">
-              <strong>Flightsim</strong>
-              <span>{texts["flightsim.uitnodiging"]}</span>
-              <span className="torn-button">{texts["flightsim.knop"]}</span>
-            </span>
-            <Porthole />
-          </Link>
-          {flights.length > 2 && <Wall photos={flights.slice(0, 3)} torn={false} />}
-        </div>
-        {more.length > 0 && <PhotoRows photos={more} strip torn={false} />}
-      </section>
+      {series.map(({ album, photos }) => {
+        const look = getLook(album.look);
+        return (
+          <section key={album.id} className="serie">
+            {look && (
+              <Band
+                look={look}
+                title={album.title}
+                as="h2"
+                small
+                wrap={(sign) => <Link href={albumPath(album)}>{sign}</Link>}
+              />
+            )}
+            <div className="wrap serie-head">
+              {!look && (
+                <h2>
+                  <Link href={albumPath(album)} className="pencil-link">
+                    {album.title}
+                  </Link>
+                </h2>
+              )}
+              {album.description && <p>{album.description}</p>}
+            </div>
+            <div
+              className={look ? "look-photos" : undefined}
+              data-frame={look?.frame}
+              style={look ? lookVars(look) : undefined}
+            >
+              <PhotoRows photos={photos} strip torn={!look || look.frame === "scheur"}>
+                <Link href={albumPath(album)} className="pencil-link">
+                  {album.photo_count > photos.length
+                    ? `Alle ${countLabel(album.photo_count)}`
+                    : "Naar de serie"}
+                </Link>
+              </PhotoRows>
+            </div>
+          </section>
+        );
+      })}
 
       <section className="sealed wrap">
         <Link href="/gta" className="sealed-link">
